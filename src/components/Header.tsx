@@ -1,61 +1,73 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { db } from "@/lib/db";
-import { L } from "@/lib/i18n-core";
 import { isApprovedCorporate } from "@/lib/auth";
+import { CATEGORIES } from "@/lib/categories";
 import { LangSwitch } from "./LangSwitch";
+import { HeaderNav, MobileMenu, SearchToggle, type NavItem } from "./header/HeaderNav";
 import { signOutAction } from "@/app/actions/auth";
 import type { Ctx } from "@/lib/ctx";
 
+const N = {
+  tr: { home: "Ana Sayfa", market: "Pazar Yeri", allServices: "Tüm hizmetler", corporate: "Kurumsal", contact: "İletişim", signUp: "Üye Ol", menu: "Menü", close: "Kapat", special: "Özel talep gönder" },
+  en: { home: "Home", market: "Marketplace", allServices: "All services", corporate: "Corporate", contact: "Contact", signUp: "Sign up", menu: "Menu", close: "Close", special: "Send a special request" },
+  ar: { home: "الرئيسية", market: "السوق", allServices: "كل الخدمات", corporate: "الشركات", contact: "اتصل بنا", signUp: "اشترك", menu: "القائمة", close: "إغلاق", special: "أرسل طلبًا خاصًا" },
+} as const;
+
 export async function Header({ ctx }: { ctx: Ctx }) {
   const { locale, t, user, market } = ctx;
-  const sports = await db.sport.findMany({ orderBy: { order: "asc" } });
+  const n = N[locale];
   const corp = isApprovedCorporate(user);
-  const nav: [string, string][] = [
-    [`/${locale}/athletes`, t.athletes], [`/${locale}/services`, t.services], [`/${locale}/athletes?kind=CLUB`, t.clubs],
-    ...(corp ? ([[`/${locale}/b2b`, t.b2b]] as [string, string][]) : []),
-    [`/${locale}/page/how-it-works`, t.how], [`/${locale}/page/about`, t.about],
+  const p = (s: string) => `/${locale}${s}`;
+  const items: NavItem[] = [
+    { href: p(""), label: n.home },
+    { href: p("/services"), label: n.market, children: [...CATEGORIES.map((c) => ({ href: p(`/athletes?category=${c}`), label: t.cat[c] })), { href: p("/services"), label: n.allServices }] },
+    { href: p("/athletes?kind=ATHLETE"), label: t.athletes },
+    { href: p("/athletes?kind=CLUB"), label: t.clubs },
+    { href: p("/b2b"), label: n.corporate, children: [
+      corp ? { href: p("/b2b"), label: t.b2b } : { href: p("/register/corporate"), label: t.registerCorp },
+      { href: p("/services"), label: n.special },
+      { href: p("/page/how-it-works"), label: t.how },
+    ] },
+    { href: p("/page/contact"), label: n.contact },
   ];
-  const msg = `${t.promo}  •  ${t.promo2}`;
+  const account = user ? (
+    <>
+      <Link href={p("/account")} className="btn btn-ghost min-h-11">{t.myAccount}</Link>
+      {user.role === "ADMIN" && <Link href="/admin" className="text-sm font-semibold underline underline-offset-4">Admin</Link>}
+      <form action={signOutAction}><input type="hidden" name="locale" value={locale} /><button className="text-sm font-semibold hover:underline">{t.signOut}</button></form>
+    </>
+  ) : (
+    <>
+      <Link href={p("/login")} className="inline-flex items-center gap-2 min-h-11 px-2 text-sm font-semibold">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4" /><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" /></svg>
+        {t.signIn}
+      </Link>
+      <Link href={p("/register")} className="btn btn-brand min-h-11 rounded-lg! normal-case! tracking-normal! text-sm!">{n.signUp}</Link>
+    </>
+  );
   return (
-    <header className="sticky top-0 z-40 bg-white border-b border-slate-200">
-      <div className="marquee bg-[var(--brand)] text-white text-xs font-semibold py-1.5" aria-label={t.promo}>
-        <div className="marquee-track" aria-hidden="true">{[0, 1, 2, 3].map((i) => <span key={i}>{msg}  •</span>)}</div>
-      </div>
-      <div className="max-w-7xl mx-auto px-4 py-3 flex items-center gap-4">
-        <Link href={`/${locale}`} className="shrink-0" aria-label="Athlency">
+    <header className="site-header sticky top-0 z-40 bg-white border-b border-slate-200 pt-[env(safe-area-inset-top)]">
+      <div className="relative max-w-7xl mx-auto px-4 h-16 flex items-center gap-4 xl:gap-8">
+        <Link href={p("")} className="shrink-0" aria-label="Athlency">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/logo-white.png" alt="Athlency" width={163} height={44} className="h-9 w-auto" />
+          <img src="/logo-white.png" alt="Athlency" width={163} height={44} className="logo-on-dark h-8 md:h-9 w-auto" />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/logo.png" alt="" aria-hidden="true" width={163} height={44} className="logo-on-light h-8 md:h-9 w-auto hidden" />
         </Link>
-        <nav className="hidden lg:flex items-center gap-1 ms-4 text-sm font-bold" aria-label="Main">
-          {nav.map(([h, l]) => <Link key={h} href={h} className="px-3 py-1.5 rounded-full hover:bg-white/10 transition-colors">{l}</Link>)}
-        </nav>
-        <form action={`/${locale}/athletes`} className="flex-1 min-w-0 max-w-md ms-auto flex" role="search">
-          <input name="q" placeholder={t.searchPh} aria-label={t.search} className="input rounded-e-none rounded-s-full ps-4 min-w-0" />
-          <button className="btn btn-brand rounded-s-none rounded-e-full" aria-label={t.search}>⌕</button>
-        </form>
-        <div className="hidden md:flex items-center gap-3 text-xs">
-          <span className="hud hidden xl:inline-flex items-center gap-1.5"><span className="dot-live" /> {market === "TR" ? t.marketTR : t.marketGLOBAL}</span>
-          <Suspense fallback={null}><LangSwitch locale={locale} /></Suspense>
-        </div>
-        <div className="flex items-center gap-2 text-xs font-bold shrink-0">
-          <Link href={`/${locale}/track`} className="hidden sm:inline hover:underline">{t.trackOrder}</Link>
-          {user ? (
-            <>
-              <Link href={`/${locale}/account`} className="pill">{t.myAccount}</Link>
-              {user.role === "ADMIN" && <Link href="/admin" className="underline">Admin</Link>}
-              <form action={signOutAction}><input type="hidden" name="locale" value={locale} /><button className="hover:underline">{t.signOut}</button></form>
-            </>
-          ) : <Link href={`/${locale}/login`} className="pill pill-solid">{t.signIn}</Link>}
-        </div>
-      </div>
-      <div className="border-t border-slate-200">
-        <div className="max-w-7xl mx-auto px-4 flex gap-2 overflow-x-auto scrollbar-none py-2 items-center">
-          <div className="lg:hidden contents">{nav.map(([h, l]) => <Link key={h} href={h} className="pill shrink-0 bg-white/5">{l}</Link>)}<span className="w-px h-5 bg-white/20 shrink-0" /></div>
-          <div className="md:hidden contents"><Suspense fallback={null}><LangSwitch locale={locale} /></Suspense><span className="w-px h-5 bg-white/20 shrink-0" /></div>
-          {sports.map((s) => (
-            <Link key={s.id} href={`/${locale}/athletes?sport=${s.slug}`} className="text-xs font-bold text-slate-500 hover:text-white whitespace-nowrap px-2 py-1">#{L(s.name, locale).toLowerCase()}</Link>
-          ))}
+        <HeaderNav items={items} home={p("")} />
+        <div className="ms-auto flex items-center gap-1 md:gap-2">
+          <SearchToggle action={p("/athletes")} placeholder={t.searchPh} label={t.search} close={n.close} />
+          <div className="hidden md:block"><Suspense fallback={null}><LangSwitch locale={locale} /></Suspense></div>
+          <span className="hidden xl:block w-px h-6 bg-[var(--line)] mx-1" aria-hidden="true" />
+          <div className="hidden xl:flex items-center gap-2">{account}</div>
+          <MobileMenu items={items} label={n.menu} close={n.close}>
+            <div className="flex flex-wrap items-center gap-3">{account}</div>
+            <Link href={p("/track")} className="text-sm font-semibold underline underline-offset-4 w-fit">{t.trackOrder}</Link>
+            <div className="flex items-center justify-between gap-3 pt-2">
+              <span className="hud">{market === "TR" ? t.marketTR : t.marketGLOBAL}</span>
+              <Suspense fallback={null}><LangSwitch locale={locale} /></Suspense>
+            </div>
+          </MobileMenu>
         </div>
       </div>
     </header>
