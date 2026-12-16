@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { Portrait } from "@/components/Portrait";
+import { EmptyState } from "@/components/EmptyState";
 
 export type Product = {
   id: string; href: string; buyHref: string; name: string; vendor: string; image: string; sports: string[];
@@ -68,10 +69,10 @@ export function MarketGrid({ products, sports, labels, title, seeAllHref }: {
         </Link>
       </div>
       {shown.length ? (
-        <ul className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3 md:gap-4" aria-live="polite">
+        <ul key={sport ?? "all"} className="page-enter grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3 md:gap-4" aria-live="polite">
           {shown.map((p) => <li key={p.id}><ProductCard p={p} l={labels} /></li>)}
         </ul>
-      ) : <p className="text-[var(--muted)] py-10">{labels.empty}</p>}
+      ) : <EmptyState art="search">{labels.empty}</EmptyState>}
     </div>
   );
 }

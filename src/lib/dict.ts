@@ -1,7 +1,7 @@
 import type { Locale } from "./i18n-core";
 
 const en = {
-  promo: "Official athlete experiences, signed items & digital services — delivered worldwide",
+  promo: "Official athlete experiences, digitally signed items & digital services — delivered worldwide",
   trackOrder: "Order Tracking", signIn: "Sign In", myAccount: "My Account", signOut: "Sign Out",
   marketTR: "Turkey · ₺ TRY", marketGLOBAL: "Global · $ USD",
   searchPh: "Search athletes, services or sports…", search: "Search",
@@ -11,11 +11,11 @@ const en = {
   step1T: "Pick an athlete", step1: "Browse athletes and clubs by sport and choose a service.",
   step2T: "Order & pay securely", step2: "One athlete, one service per order. Pay in your local currency.",
   step3T: "We make it happen", step3: "We confirm with the athlete, keep you updated and deliver.",
-  newsletterT: "Get first access to new athletes", newsletterP: "Drops, limited signed items and offers. No spam.",
+  newsletterT: "Get first access to new athletes", newsletterP: "Drops, limited digital signed items and offers. No spam.",
   subscribe: "Subscribe", emailPh: "Your email", subscribed: "Thanks — you're on the list!",
-  cat: { PRODUCTS: "Products & Signed Items", DIGITAL: "Digital Content", APPEARANCES: "Appearances & Events", CLUB: "Club Services", PROJECTS: "Special Projects" },
+  cat: { PRODUCTS: "Digital Signed Items", DIGITAL: "Digital Content", APPEARANCES: "Appearances & Events", CLUB: "Club Services", PROJECTS: "Special Projects" },
   catDesc: {
-    PRODUCTS: "Signed jerseys, match-worn kits, collectibles", DIGITAL: "Shout-outs, stories, reels, live streams",
+    PRODUCTS: "Digitally signed jerseys, photos, collector cards", DIGITAL: "Shout-outs, stories, reels, live streams",
     APPEARANCES: "Meet & greets, talks, private sessions", CLUB: "Matchday VIP, camps, co-branded launches", PROJECTS: "Ambassadorships, campaigns, CSR",
   },
   filters: "Filters", sport: "Sport", allSports: "All sports", audience: "Customer type", allAudience: "All", category: "Service type",
@@ -62,7 +62,7 @@ const en = {
 export type Dict = typeof en;
 
 const tr: Dict = {
-  promo: "Resmi sporcu deneyimleri, imzalı ürünler ve dijital hizmetler — dünya genelinde teslim",
+  promo: "Resmi sporcu deneyimleri, dijital imzalı ürünler ve dijital hizmetler — dünya genelinde e-posta ile teslim",
   trackOrder: "Sipariş Takibi", signIn: "Giriş Yap", myAccount: "Hesabım", signOut: "Çıkış",
   marketTR: "Türkiye · ₺ TRY", marketGLOBAL: "Global · $ USD",
   searchPh: "Sporcu, hizmet veya branş ara…", search: "Ara",
@@ -72,11 +72,11 @@ const tr: Dict = {
   step1T: "Sporcunu seç", step1: "Branşa göre sporcu ve kulüplere göz at, bir hizmet seç.",
   step2T: "Güvenle sipariş ver", step2: "Her sipariş tek sporcu, tek hizmet. Kendi para biriminle öde.",
   step3T: "Gerisini biz hallederiz", step3: "Sporcuyla onaylaşır, süreci takip eder ve teslim ederiz.",
-  newsletterT: "Yeni sporculardan ilk sen haberdar ol", newsletterP: "Yeni çıkanlar, sınırlı imzalı ürünler ve fırsatlar. Spam yok.",
+  newsletterT: "Yeni sporculardan ilk sen haberdar ol", newsletterP: "Yeni çıkanlar, sınırlı dijital imzalı ürünler ve fırsatlar. Spam yok.",
   subscribe: "Abone ol", emailPh: "E-posta adresin", subscribed: "Teşekkürler — listedesin!",
-  cat: { PRODUCTS: "Ürünler ve İmzalı Eşyalar", DIGITAL: "Dijital İçerik", APPEARANCES: "Katılım ve Etkinlikler", CLUB: "Kulüp Hizmetleri", PROJECTS: "Özel Projeler" },
+  cat: { PRODUCTS: "Dijital İmzalı Ürünler", DIGITAL: "Dijital İçerik", APPEARANCES: "Katılım ve Etkinlikler", CLUB: "Kulüp Hizmetleri", PROJECTS: "Özel Projeler" },
   catDesc: {
-    PRODUCTS: "İmzalı formalar, maç forması, koleksiyonlar", DIGITAL: "Selam videoları, story, reels, canlı yayın",
+    PRODUCTS: "Dijital imzalı forma, fotoğraf, koleksiyon kartları", DIGITAL: "Selam videoları, story, reels, canlı yayın",
     APPEARANCES: "Buluşmalar, konuşmalar, özel seanslar", CLUB: "VIP maç günü, kamplar, ortak lansmanlar", PROJECTS: "Marka elçiliği, kampanyalar, sosyal sorumluluk",
   },
   filters: "Filtreler", sport: "Branş", allSports: "Tüm branşlar", audience: "Müşteri tipi", allAudience: "Tümü", category: "Hizmet türü",
@@ -122,7 +122,7 @@ const tr: Dict = {
 };
 
 const ar: Dict = {
-  promo: "تجارب رياضية رسمية ومنتجات موقّعة وخدمات رقمية — توصيل إلى جميع أنحاء العالم",
+  promo: "تجارب رياضية رسمية وقطع موقّعة رقمياً وخدمات رقمية — تسليم عبر البريد الإلكتروني إلى جميع أنحاء العالم",
   trackOrder: "تتبّع الطلب", signIn: "تسجيل الدخول", myAccount: "حسابي", signOut: "تسجيل الخروج",
   marketTR: "تركيا · ₺ TRY", marketGLOBAL: "عالمي · $ USD",
   searchPh: "ابحث عن لاعبين أو خدمات أو رياضات…", search: "بحث",
@@ -132,11 +132,11 @@ const ar: Dict = {
   step1T: "اختر لاعباً", step1: "تصفّح اللاعبين والأندية حسب الرياضة واختر خدمة.",
   step2T: "اطلب وادفع بأمان", step2: "كل طلب للاعب واحد وخدمة واحدة. ادفع بعملتك المحلية.",
   step3T: "نتولّى الباقي", step3: "نؤكد مع اللاعب ونبقيك على اطلاع ثم نسلّم.",
-  newsletterT: "كن أول من يعرف عن اللاعبين الجدد", newsletterP: "إصدارات جديدة وقطع موقّعة محدودة وعروض. بلا رسائل مزعجة.",
+  newsletterT: "كن أول من يعرف عن اللاعبين الجدد", newsletterP: "إصدارات جديدة وقطع موقّعة رقمياً محدودة وعروض. بلا رسائل مزعجة.",
   subscribe: "اشترك", emailPh: "بريدك الإلكتروني", subscribed: "شكراً — تم تسجيلك!",
-  cat: { PRODUCTS: "منتجات وقطع موقّعة", DIGITAL: "محتوى رقمي", APPEARANCES: "حضور وفعاليات", CLUB: "خدمات الأندية", PROJECTS: "مشاريع خاصة" },
+  cat: { PRODUCTS: "قطع موقّعة رقمياً", DIGITAL: "محتوى رقمي", APPEARANCES: "حضور وفعاليات", CLUB: "خدمات الأندية", PROJECTS: "مشاريع خاصة" },
   catDesc: {
-    PRODUCTS: "قمصان موقّعة وقطع مقتنيات", DIGITAL: "تحيات وقصص وريلز وبث مباشر",
+    PRODUCTS: "قمصان وصور وبطاقات مقتنيات موقّعة رقمياً", DIGITAL: "تحيات وقصص وريلز وبث مباشر",
     APPEARANCES: "لقاءات ومحاضرات وجلسات خاصة", CLUB: "ضيافة يوم المباراة ومعسكرات وإطلاقات مشتركة", PROJECTS: "سفارة علامة وحملات ومسؤولية مجتمعية",
   },
   filters: "التصفية", sport: "الرياضة", allSports: "كل الرياضات", audience: "نوع العميل", allAudience: "الكل", category: "نوع الخدمة",

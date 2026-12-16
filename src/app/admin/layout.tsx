@@ -2,7 +2,7 @@ import Link from "next/link";
 import "../globals.css";
 import { requireAdmin } from "@/lib/auth";
 
-const links = [["", "Dashboard"], ["vendors", "Athletes"], ["services", "Services"], ["corporate", "B2B approvals"], ["requests", "Special requests"], ["orders", "Orders"], ["promos", "Promo codes"], ["banners", "Banners"], ["pages", "CMS pages"], ["subscribers", "Subscribers"]];
+const links = [["", "Dashboard"], ["vendors", "Athletes"], ["services", "Services"], ["corporate", "B2B approvals"], ["applications", "Applications"], ["requests", "Special requests"], ["orders", "Orders"], ["promos", "Promo codes"], ["banners", "Banners"], ["pages", "CMS pages"], ["subscribers", "Subscribers"]];
 export const metadata = { title: "Athlency Admin" };
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const u = await requireAdmin();

@@ -5,6 +5,8 @@ import { getCtx } from "@/lib/ctx";
 import { L } from "@/lib/i18n-core";
 import { formatMoney } from "@/lib/market";
 import { Timeline } from "@/components/Timeline";
+import { VendorPanel } from "@/components/VendorPanel";
+import { EmptyState } from "@/components/EmptyState";
 
 export default async function Account({ params }: { params: Promise<{ locale: string }> }) {
   const { locale, t, user } = await getCtx((await params).locale);
@@ -14,9 +16,10 @@ export default async function Account({ params }: { params: Promise<{ locale: st
   return (
     <div className="max-w-4xl mx-auto px-4 py-10 grid gap-6">
       <div><h1 className="display text-3xl">{t.myAccount}</h1><p className="text-slate-600">{user.fullName} · {user.email}</p></div>
+      {(user.role === "ATHLETE" || user.role === "CLUB") && <VendorPanel user={user} locale={locale} t={t} />}
       {user.role === "CORPORATE" && <p className={`card p-4 text-sm font-bold ${user.corpStatus === "APPROVED" ? "text-emerald-700" : "text-amber-700"}`}>{t.corpStatus}: {user.corpStatus}{user.corpStatus === "PENDING" && ` — ${t.corpPending}`}</p>}
       <section><h2 className="display text-xl mb-3">{t.orders}</h2>
-        {!orders.length ? <p className="card p-6 text-slate-600">{t.noOrders}</p> : <div className="grid gap-3">
+        {!orders.length ? <EmptyState art="cart">{t.noOrders}</EmptyState> : <div className="grid gap-3">
           {orders.map((o) => (
             <details key={o.id} className="card p-4">
               <summary className="cursor-pointer flex flex-wrap justify-between gap-2 items-center">

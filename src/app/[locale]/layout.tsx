@@ -13,8 +13,11 @@ const arabic = IBM_Plex_Sans_Arabic({ subsets: ["arabic"], weight: ["400", "500"
 export const viewport: Viewport = { viewportFit: "cover", themeColor: "#09090d" };
 
 export const metadata: Metadata = {
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3417"),
   title: { default: "Athlency — Athlete & Club Digital Services", template: "%s | Athlency" },
-  description: "Book signed items, digital content and exclusive experiences with athletes and clubs.",
+  description: "Book digitally signed items, digital content and exclusive experiences with athletes and clubs.",
+  openGraph: { type: "website", siteName: "Athlency", images: [{ url: "/og.jpg", width: 1200, height: 630, alt: "Athlency" }] },
+  twitter: { card: "summary_large_image", images: ["/og.jpg"] },
 };
 export function generateStaticParams() { return locales.map((locale) => ({ locale })); }
 

@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 360" role="img" aria-label="">
+  <rect width="480" height="360" fill="#fff"/>
+  <ellipse cx="240" cy="318" rx="150" ry="16" fill="#ede9fe"/>
+  <!-- main tower -->
+  <rect x="170" y="70" width="104" height="248" rx="4" fill="#4310bd"/>
+  <rect x="170" y="70" width="104" height="14" rx="4" fill="#2f0b8a"/>
+  <!-- side block -->
+  <rect x="274" y="150" width="62" height="168" fill="#6d4be0"/>
+  <rect x="124" y="190" width="46" height="128" fill="#8b6df0"/>
+  <!-- windows -->
+  <g fill="#ede9fe">
+    <rect x="186" y="96" width="20" height="16" rx="2"/><rect x="238" y="96" width="20" height="16" rx="2"/>
+    <rect x="186" y="130" width="20" height="16" rx="2"/><rect x="238" y="130" width="20" height="16" rx="2"/>
+    <rect x="186" y="164" width="20" height="16" rx="2"/><rect x="238" y="164" width="20" height="16" rx="2"/>
+    <rect x="186" y="198" width="20" height="16" rx="2"/><rect x="238" y="198" width="20" height="16" rx="2"/>
+    <rect x="186" y="232" width="20" height="16" rx="2"/><rect x="238" y="232" width="20" height="16" rx="2"/>
+    <rect x="288" y="172" width="14" height="14" rx="2"/><rect x="310" y="172" width="14" height="14" rx="2"/>
+    <rect x="288" y="204" width="14" height="14" rx="2"/><rect x="310" y="204" width="14" height="14" rx="2"/>
+    <rect x="288" y="236" width="14" height="14" rx="2"/><rect x="310" y="236" width="14" height="14" rx="2"/>
+    <rect x="136" y="210" width="12" height="12" rx="2"/><rect x="152" y="210" width="12" height="12" rx="2"/>
+    <rect x="136" y="236" width="12" height="12" rx="2"/><rect x="152" y="236" width="12" height="12" rx="2"/>
+  </g>
+  <!-- door -->
+  <rect x="206" y="270" width="32" height="48" rx="3" fill="#ede9fe"/>
+  <!-- sparkles -->
+  <g fill="#c4b5fd"><path d="M96 96l4 10 10 4-10 4-4 10-4-10-10-4 10-4z"/><path d="M372 112l3 8 8 3-8 3-3 8-3-8-8-3 8-3z"/></g>
+  <circle cx="360" cy="70" r="5" fill="none" stroke="#4310bd" stroke-width="3"/>
+</svg>

@@ -5,6 +5,7 @@ import { loadVendors } from "@/lib/catalog";
 import { CATEGORIES } from "@/lib/categories";
 import { currencySymbol } from "@/lib/market";
 import { AthleteCard } from "@/components/AthleteCard";
+import { EmptyState } from "@/components/EmptyState";
 import { isApprovedCorporate } from "@/lib/auth";
 import Link from "next/link";
 
@@ -50,7 +51,7 @@ export async function CatalogView({ locale, sp, b2bOnly, base }: { locale: strin
         <p className="text-sm text-slate-600 mb-3">{list.length} {t.results}</p>
         {list.length ? (
           <div className="grid grid-cols-2 md:grid-cols-3 gap-4">{list.map((a) => <AthleteCard key={a.id} a={a} locale={loc} t={t} currency={currency} />)}</div>
-        ) : <p className="card p-8 text-center text-slate-600">{t.noResults}</p>}
+        ) : <EmptyState art="search">{t.noResults}</EmptyState>}
       </div>
     </div>
   );

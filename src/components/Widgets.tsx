@@ -27,7 +27,7 @@ export function CookieBanner({ text, accept }: { text: string; accept: string })
   useEffect(() => { document.documentElement.classList.toggle("has-cookie-bar", show); }, [show]);
   if (!show) return null;
   return (
-    <div className="cookie-bar fixed bottom-0 inset-x-0 z-50 bg-black text-white p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] flex flex-wrap items-center justify-between gap-3 text-sm">
+    <div className="cookie-bar fixed bottom-0 inset-x-0 z-50 bg-white text-[var(--text)] border-t border-[var(--line)] shadow-[0_-4px_20px_rgba(23,20,31,.08)] p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] flex flex-wrap items-center justify-between gap-3 text-sm">
       <p className="min-w-0 flex-1 basis-56">{text}</p>
       <button className="btn btn-brand" onClick={() => { document.cookie = "ath_cookie=1; path=/; max-age=31536000"; setDismissed(true); }}>{accept}</button>
     </div>

@@ -67,3 +67,23 @@ export async function resetAction(_: FormState, f: FormData): Promise<FormState>
   await db.passwordReset.update({ where: { id: pr.id }, data: { usedAt: new Date() } });
   redirect(`/${l}/login`);
 }
+
+/** Athlete / club self-registration: creates the account (role ATHLETE|CLUB) plus a PENDING application for admin review. */
+export async function applyAction(_: FormState, f: FormData): Promise<FormState> {
+  const l = loc(f.get("locale"));
+  const kind = str(f, "kind") === "CLUB" ? "CLUB" : "ATHLETE";
+  const email = str(f, "email").toLowerCase();
+  const password = String(f.get("password") ?? "");
+  const displayName = str(f, "displayName");
+  if (!displayName || !str(f, "sports") || !str(f, "fullName")) return { error: "Please fill in all required fields." };
+  if (password.length < 8) return { error: "Password must be at least 8 characters." };
+  if (await db.user.findUnique({ where: { email } })) return { error: getDict(l).emailTaken };
+  const user = await db.user.create({
+    data: {
+      email, passwordHash: await hashPassword(password), fullName: str(f, "fullName"), phone: str(f, "phone") || null, role: kind,
+      application: { create: { kind, displayName, sports: str(f, "sports"), socialUrl: str(f, "socialUrl") || null, note: str(f, "note") || null } },
+    },
+  });
+  await createSession(user.id);
+  redirect(`/${l}/account?pending=1`);
+}

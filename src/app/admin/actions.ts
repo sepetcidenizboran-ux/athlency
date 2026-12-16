@@ -1,4 +1,5 @@
 "use server";
+import { athletePlaceholder } from "@/lib/covers";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
@@ -138,4 +139,30 @@ export async function saveCms(f: FormData) {
   if (!slug) return;
   await db.cmsPage.upsert({ where: { slug }, update: { title: j(f, "title"), body: j(f, "body") }, create: { slug, title: j(f, "title"), body: j(f, "body") } });
   done("/admin/pages");
+}
+
+/** Athlete / club application: approve → create an (inactive, empty) Vendor linked to the user; admin then adds services and activates it. */
+export async function applicationDecision(f: FormData) {
+  await requireAdmin();
+  const app = await db.vendorApplication.findUnique({ where: { id: s(f, "id") }, include: { user: true } });
+  if (!app) return;
+  if (s(f, "decision") !== "approve") {
+    await db.vendorApplication.update({ where: { id: app.id }, data: { status: "REJECTED", rejectReason: s(f, "reason") || null } });
+    return done("/admin/applications");
+  }
+  if (app.status === "APPROVED") return;
+  const base = slugify(app.displayName) || "vendor";
+  let slug = base; for (let i = 2; await db.vendor.findUnique({ where: { slug } }); i++) slug = `${base}-${i}`;
+  const text = app.note || app.displayName;
+  const allSports = await db.sport.findMany();
+  const wanted = app.sports.toLowerCase();
+  const matched = allSports.filter((sp) => Object.values(JSON.parse(sp.name) as Record<string, string>).some((nm) => nm && wanted.includes(nm.toLowerCase())));
+  const sportIds = matched.map((sp) => sp.id);
+  await db.vendor.create({ data: {
+    slug, name: app.displayName, kind: app.kind, audience: "BOTH", active: false, accent: "#4310bd",
+    shortDesc: JSON.stringify({ tr: text.slice(0, 90), en: text.slice(0, 90), ar: text.slice(0, 90) }), longDesc: JSON.stringify({ tr: text, en: text, ar: text }),
+    images: JSON.stringify([athletePlaceholder(app.kind, matched.map((sp) => sp.slug)), "#4310bd|#0b0b0f"]), ownerUserId: app.userId, sports: { create: sportIds.map((sportId) => ({ sportId })) },
+  } });
+  await db.vendorApplication.update({ where: { id: app.id }, data: { status: "APPROVED", rejectReason: null } });
+  done("/admin/applications"); done("/admin/vendors");
 }

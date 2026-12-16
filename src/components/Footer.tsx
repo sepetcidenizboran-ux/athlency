@@ -9,26 +9,26 @@ export function Footer({ ctx }: { ctx: Ctx }) {
     [`/${locale}/account`, t.myAccount], [`/${locale}/register/corporate`, t.registerCorp], [`/${locale}/page/privacy`, t.privacy], [`/${locale}/page/terms`, t.terms], [`/${locale}/page/kvkk`, t.kvkk],
   ];
   return (
-    <footer className="site-footer bg-black text-white mt-20 border-t border-white/10">
+    <footer className="site-footer bg-white text-[var(--text)] mt-20 border-t border-[var(--line)]">
       <div className="max-w-7xl mx-auto px-4 py-12 grid gap-10 md:grid-cols-[1.2fr_1fr_1.2fr]">
         <div>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/logo-white.png" alt="Athlency" width={163} height={44} className="h-9 w-auto" />
-          <p className="text-sm text-white/60 mt-3 max-w-xs">{t.footerAbout}</p>
+          <img src="/logo.png" alt="Athlency" width={163} height={44} className="h-9 w-auto" />
+          <p className="text-sm text-[var(--muted)] mt-3 max-w-xs">{t.footerAbout}</p>
           <p className="hud mt-4">{t.availableWW}</p>
         </div>
         <nav className="flex flex-wrap gap-2 content-start" aria-label="Footer">
           {links.map(([h, l]) => <Link key={h} href={h} className="pill">{l}</Link>)}
         </nav>
         <div>
-          <p className="font-extrabold mb-1">{t.newsletterT}</p><p className="text-sm text-white/60 mb-3">{t.newsletterP}</p>
+          <p className="font-extrabold mb-1">{t.newsletterT}</p><p className="text-sm text-[var(--muted)] mb-3">{t.newsletterP}</p>
           <NewsletterForm locale={locale} ph={t.emailPh} cta={t.subscribe} thanks={t.subscribed} />
         </div>
       </div>
-      <div className="border-t border-white/10">
-        <div className="max-w-7xl mx-auto px-4 py-5 flex flex-wrap items-center justify-between gap-3 text-xs text-white/50">
+      <div className="border-t border-[var(--line)]">
+        <div className="max-w-7xl mx-auto px-4 py-5 flex flex-wrap items-center justify-between gap-3 text-xs text-[var(--muted)]">
           <p>© {new Date().getFullYear()} Athlency. {t.rights}</p>
-          <p className="mono font-bold text-white/70">{t.stayTag}</p>
+          <p className="mono font-bold text-[var(--text)]">{t.stayTag}</p>
           <p className="flex flex-wrap items-center gap-2">{t.securePay}: <span className="pill !py-0.5">PayTR</span><span className="pill !py-0.5">Stripe</span><span className="pill !py-0.5">Visa</span><span className="pill !py-0.5">Mastercard</span></p>
         </div>
       </div>

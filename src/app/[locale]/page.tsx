@@ -14,6 +14,7 @@ import { isApprovedCorporate } from "@/lib/auth";
 import { canSee, effectiveAudience, inMarket, priceFor } from "@/lib/visibility";
 import { formatMoney } from "@/lib/market";
 import { Portrait } from "@/components/Portrait";
+import { coverFor } from "@/lib/covers";
 import { AthleteCard } from "@/components/AthleteCard";
 import { Rail } from "@/components/home/Rail";
 import { MarketGrid, type Product } from "@/components/home/MarketGrid";
@@ -98,7 +99,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
         id: x.id, name: L(x.name, locale), vendor: x.vendor.name, category: x.category, model: x.pricingModel,
         href: p(`/athlete/${x.vendor.slug}/${x.slug}`),
         buyHref: special ? p(`/request/${x.vendor.slug}/${x.slug}`) : p(`/checkout/${x.vendor.slug}/${x.slug}`),
-        image: x.image ?? (JSON.parse(x.vendor.images) as string[])[0] ?? "#4310bd|#0f1117",
+        image: x.image ?? coverFor(x.category, L(x.name, locale)) ?? (JSON.parse(x.vendor.images) as string[])[0] ?? "#4310bd|#0f1117",
         sports: x.vendor.sports.map((s) => s.sport.slug),
         price: special || price == null ? null : formatMoney(price, currency, locale),
         tag: special ? t.special : x.pricingModel === "DEPOSIT" ? `${t.deposit}${x.depositPct ? ` %${x.depositPct}` : ""}` : null,
@@ -108,8 +109,9 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
   const catCount = Object.fromEntries(CATEGORIES.map((c) => [c, products.filter((x) => x.category === c).length]));
   const featured = [...all].sort((a, b) => b.sales + b.rank - (a.sales + a.rank));
   // swap this file for the final hero photograph (~2000px wide, subject on the right)
-  const heroImg = "/assets/hero/hero-1774.jpg";
-  const heroSrcSet = "/assets/hero/hero-900.jpg 900w, /assets/hero/hero-1400.jpg 1400w, /assets/hero/hero-1774.jpg 1774w";
+  const heroImg = "/img/hero/hero-1400.jpg";
+  const heroSrcSet = "/img/hero/hero-900.jpg 900w, /img/hero/hero-1400.jpg 1400w, /img/hero/hero-1900.jpg 1900w";
+  const heroMobSrcSet = "/img/hero/hero-m-700.jpg 700w, /img/hero/hero-m-1000.jpg 1000w";
 
   const title = lead ? L(lead.title, locale) : h.marketH;
   const lastSpace = title.lastIndexOf(" ");
@@ -124,7 +126,10 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
         </svg>
         <div className="hero-art" aria-hidden="true">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={heroImg} srcSet={heroSrcSet} sizes="100vw" alt="" fetchPriority="high" decoding="async" />
+          <picture>
+            <source media="(max-width: 767px)" srcSet={heroMobSrcSet} sizes="100vw" />
+            <img src={heroImg} srcSet={heroSrcSet} sizes="100vw" alt="" fetchPriority="high" decoding="async" />
+          </picture>
         </div>
         <div className="relative max-w-7xl mx-auto px-4 pt-12 pb-20 md:pt-16 md:pb-28 lg:pb-32 lg:min-h-[32rem] flex items-center">
           <div className="max-w-xl">
@@ -217,9 +222,13 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
         <h2 id="how-h" className="h-sec mb-5">{h.howH}</h2>
         <ol className="grid md:grid-cols-3 gap-3 md:gap-4">
           {[[t.step1T, t.step1], [t.step2T, t.step2], [t.step3T, t.step3]].map(([title, body], i) => (
-            <li key={i} className="rounded-xl border border-[var(--line)] bg-[var(--surface)] p-5 flex gap-4">
-              <span className="grid place-items-center shrink-0 w-9 h-9 rounded-full bg-[var(--brand-soft)] text-[var(--brand)] font-bold">{i + 1}</span>
-              <div><h3 className="font-semibold">{title}</h3><p className="text-[var(--muted)] text-sm mt-1">{body}</p></div>
+            <li key={i} className="rounded-xl border border-[var(--line)] bg-[var(--surface)] overflow-hidden flex flex-col">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={`/img/steps/step${i + 1}.jpg`} alt="" width={360} height={270} loading="lazy" decoding="async" className="w-full h-auto aspect-[4/3] object-cover bg-white" />
+              <div className="p-5 flex gap-4">
+                <span className="grid place-items-center shrink-0 w-9 h-9 rounded-full bg-[var(--brand-soft)] text-[var(--brand)] font-bold">{i + 1}</span>
+                <div><h3 className="font-semibold">{title}</h3><p className="text-[var(--muted)] text-sm mt-1">{body}</p></div>
+              </div>
             </li>
           ))}
         </ol>

@@ -15,7 +15,7 @@ model User {
   passwordHash String
   fullName     String
   phone        String?
-  role         String   @default("CUSTOMER") // CUSTOMER | CORPORATE | ADMIN | VENDOR (phase 2)
+  role         String   @default("CUSTOMER") // CUSTOMER | CORPORATE | ATHLETE | CLUB | ADMIN
   corpStatus   String?  // PENDING | APPROVED | REJECTED (only for CORPORATE)
   createdAt    DateTime @default(now())
 
@@ -24,6 +24,7 @@ model User {
   orders       Order[]
   requests     SpecialRequest[]
   resetTokens  PasswordReset[]
+  application  VendorApplication?
 }
 
 model CorporateProfile {
@@ -244,4 +245,19 @@ model Subscriber {
 model Setting {
   key   String @id
   value String
+}
+
+// Athlete / club self-registration. Admin approves → a Vendor is created and linked via Vendor.ownerUserId.
+model VendorApplication {
+  id           String   @id @default(cuid())
+  userId       String   @unique
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  kind         String   // ATHLETE | CLUB
+  displayName  String
+  sports       String   // free text, e.g. "Football, Futsal"
+  socialUrl    String?
+  note         String?
+  status       String   @default("PENDING") // PENDING | APPROVED | REJECTED
+  rejectReason String?
+  createdAt    DateTime @default(now())
 }
