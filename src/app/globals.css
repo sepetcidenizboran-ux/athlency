@@ -1,0 +1,67 @@
+@import "tailwindcss";
+
+:root { --ink: #0f1117; --paper: #ffffff; --line: #e5e7eb; --brand: #4310bd; --brand-dark: #340a93; --brand-soft: #ece8fb; }
+body { background: #f6f6f8; color: var(--ink); font-family: ui-sans-serif, system-ui, "Segoe UI", Roboto, "Noto Sans Arabic", Tahoma, sans-serif; -webkit-font-smoothing: antialiased; }
+.display { font-weight: 900; letter-spacing: -0.02em; text-transform: uppercase; }
+[dir="rtl"] .display { text-transform: none; letter-spacing: 0; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; padding: .7rem 1.25rem; font-weight: 800; text-transform: uppercase; font-size: .8rem; letter-spacing: .04em; background: var(--ink); color: #fff; border-radius: 4px; transition: transform .12s, background .12s; cursor: pointer; }
+[dir="rtl"] .btn { text-transform: none; letter-spacing: 0; font-size: .9rem; }
+.btn:hover { background: #26262e; }
+.btn:active { transform: translateY(1px); }
+.btn-brand { background: var(--brand); } .btn-brand:hover { background: var(--brand-dark); }
+.btn-ghost { background: transparent; color: var(--ink); border: 2px solid var(--ink); } .btn-ghost:hover { background: var(--ink); color: #fff; }
+.btn[disabled] { opacity: .5; cursor: not-allowed; }
+.input { width: 100%; border: 1px solid #cbd5e1; background: #fff; padding: .6rem .75rem; border-radius: 4px; font-size: .95rem; }
+.input:focus { outline: 2px solid var(--ink); outline-offset: 0; }
+.label { display: block; font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: #475569; margin-bottom: .25rem; }
+[dir="rtl"] .label { text-transform: none; letter-spacing: 0; }
+.card { background: #fff; border: 1px solid var(--line); border-radius: 6px; }
+.badge { display: inline-block; font-size: .65rem; font-weight: 800; padding: .15rem .45rem; border-radius: 3px; text-transform: uppercase; letter-spacing: .04em; }
+[dir="rtl"] .badge { text-transform: none; letter-spacing: 0; font-size: .7rem; }
+.scrollbar-none::-webkit-scrollbar { display: none; } .scrollbar-none { scrollbar-width: none; }
+
+/* ───────── Storefront dark theme (applied via <body class="sf">; admin stays light) ───────── */
+body.sf {
+  --bg: #09090d; --surface: #12121a; --surface-2: #1a1a26; --line: #272736; --text: #f3f3f8; --muted: #a2a2b8; --accent: #8f74ff;
+  background: var(--bg); color: var(--text);
+}
+.sf *, .sf *::before, .sf *::after { border-color: var(--line); }
+.sf .card { background: var(--surface); border-color: var(--line); }
+.sf .bg-white:not(.badge) { background: var(--surface); } .sf header.bg-white { background: rgba(9,9,13,.88); backdrop-filter: blur(12px); }
+.sf .bg-slate-50, .sf .bg-slate-100 { background: var(--surface-2); }
+.sf .text-slate-400 { color: #6f6f89; } .sf .text-slate-500, .sf .text-slate-600, .sf .text-slate-700 { color: var(--muted); }
+.sf .border-slate-200, .sf .border-slate-300, .sf .border-slate-400 { border-color: var(--line); }
+.sf .input { background: var(--surface-2); border-color: var(--line); color: var(--text); }
+.sf .input::placeholder { color: #6f6f89; } .sf .input:focus { outline-color: var(--accent); }
+.sf select.input option { background: var(--surface-2); color: var(--text); }
+.sf .label { color: var(--muted); }
+.sf .btn { background: var(--text); color: #0b0b10; } .sf .btn:hover { background: #fff; }
+.sf .btn-brand { background: var(--brand); color: #fff; } .sf .btn-brand:hover { background: #5a22e0; }
+.sf .btn-ghost { background: transparent; color: var(--text); border-color: #4a4a62; } .sf .btn-ghost:hover { background: var(--text); color: #0b0b10; }
+.sf .border-black { border-color: var(--accent); } .sf .ring-black { --tw-ring-color: var(--accent); }
+.sf .hover\:border-black:hover { border-color: var(--accent); }
+/* pastel badges → translucent on dark */
+.sf .bg-emerald-100 { background: rgba(16,185,129,.16); } .sf .text-emerald-800, .sf .text-emerald-700 { color: #6ee7b7; }
+.sf .bg-amber-100, .sf .bg-amber-50 { background: rgba(245,158,11,.14); } .sf .text-amber-900, .sf .text-amber-800, .sf .text-amber-700 { color: #fbbf24; } .sf .border-amber-200 { border-color: rgba(245,158,11,.35); }
+.sf .bg-violet-100 { background: rgba(143,116,255,.18); } .sf .text-violet-800 { color: #c4b5fd; }
+.sf .bg-blue-100 { background: rgba(99,102,241,.2); } .sf .text-blue-800 { color: #a5b4fc; } .sf .text-blue-700 { color: #a5b4fc; }
+.sf .bg-red-50, .sf .bg-red-100 { background: rgba(239,68,68,.14); } .sf .text-red-800 { color: #fca5a5; } .sf .border-red-300 { border-color: rgba(239,68,68,.4); }
+.sf .bg-slate-900 { background: #2b2b3d; }
+.sf .text-\[var\(--brand\)\] { color: var(--accent); }
+
+/* ───────── wpkoi-inspired language: marquee, hashtag pills, HUD labels ───────── */
+.mono { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; letter-spacing: .02em; }
+.pill { display: inline-flex; align-items: center; gap: .35rem; padding: .35rem .8rem; border: 1px solid #4a4a62; border-radius: 999px; font-size: .78rem; font-weight: 700; color: var(--text, #fff); transition: background .15s, color .15s, border-color .15s; white-space: nowrap; }
+.pill:hover { background: var(--text, #fff); color: #0b0b10; border-color: transparent; }
+.pill-solid { background: var(--brand); border-color: var(--brand); color: #fff; } .pill-solid:hover { background: #5a22e0; color: #fff; }
+.hud { font-size: .68rem; text-transform: uppercase; letter-spacing: .14em; color: var(--muted, #a2a2b8); }
+.dot-live { width: .5rem; height: .5rem; border-radius: 999px; background: #34d399; box-shadow: 0 0 0 0 rgba(52,211,153,.6); animation: pulse 2s infinite; display: inline-block; }
+@keyframes pulse { 70% { box-shadow: 0 0 0 7px rgba(52,211,153,0); } 100% { box-shadow: 0 0 0 0 rgba(52,211,153,0); } }
+.marquee { overflow: hidden; white-space: nowrap; }
+.marquee-track { display: inline-flex; gap: 3rem; padding-inline-end: 3rem; animation: marquee 38s linear infinite; }
+.marquee:hover .marquee-track { animation-play-state: paused; }
+@keyframes marquee { to { transform: translateX(-50%); } }
+[dir="rtl"] .marquee-track { animation-name: marquee-rtl; } @keyframes marquee-rtl { to { transform: translateX(50%); } }
+@media (prefers-reduced-motion: reduce) { .marquee-track, .dot-live { animation: none; } }
+.glow { background: radial-gradient(60% 80% at 50% 0%, rgba(67,16,189,.35), transparent 70%); }
+.tile-num { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .8rem; opacity: .7; }

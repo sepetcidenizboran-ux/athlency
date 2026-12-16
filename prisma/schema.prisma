@@ -1,0 +1,247 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite" // swap to postgresql for production; no schema changes needed
+  url      = env("DATABASE_URL")
+}
+
+// i18n text fields are JSON strings: {"tr": "...", "en": "...", "ar": "..."}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  fullName     String
+  phone        String?
+  role         String   @default("CUSTOMER") // CUSTOMER | CORPORATE | ADMIN | VENDOR (phase 2)
+  corpStatus   String?  // PENDING | APPROVED | REJECTED (only for CORPORATE)
+  createdAt    DateTime @default(now())
+
+  corporate    CorporateProfile?
+  vendor       Vendor?           // Phase 2: athlete self-service portal links here
+  orders       Order[]
+  requests     SpecialRequest[]
+  resetTokens  PasswordReset[]
+}
+
+model CorporateProfile {
+  id             String @id @default(cuid())
+  userId         String @unique
+  user           User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  companyName    String
+  taxNumber      String
+  billingAddress String
+  contactPhone   String?
+  rejectReason   String?
+}
+
+model PasswordReset {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  token     String   @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+}
+
+model Sport {
+  id    String @id @default(cuid())
+  slug  String @unique
+  name  String // i18n JSON
+  icon  String @default("⚽")
+  order Int    @default(0)
+
+  vendors VendorSport[]
+}
+
+model Vendor {
+  id           String   @id @default(cuid())
+  slug         String   @unique
+  name         String
+  kind         String   @default("ATHLETE") // ATHLETE | CLUB
+  shortDesc    String   // i18n JSON
+  longDesc     String   // i18n JSON
+  images       String   // JSON array of URLs
+  accent       String   @default("#e11d48")
+  featured     Boolean  @default(false)
+  rankScore    Int      @default(0)
+  audience     String   @default("B2C") // B2C | B2B | BOTH
+  active       Boolean  @default(true)
+  ownerUserId  String?  @unique // Phase 2 self-service
+  owner        User?    @relation(fields: [ownerUserId], references: [id])
+  createdAt    DateTime @default(now())
+
+  sports   VendorSport[]
+  variants ServiceVariant[]
+  orders   Order[]
+  requests SpecialRequest[]
+}
+
+model VendorSport {
+  vendorId String
+  sportId  String
+  vendor   Vendor @relation(fields: [vendorId], references: [id], onDelete: Cascade)
+  sport    Sport  @relation(fields: [sportId], references: [id], onDelete: Cascade)
+  @@id([vendorId, sportId])
+}
+
+model ServiceVariant {
+  id            String  @id @default(cuid())
+  vendorId      String
+  vendor        Vendor  @relation(fields: [vendorId], references: [id], onDelete: Cascade)
+  slug          String
+  category      String  // PRODUCTS | DIGITAL | APPEARANCES | CLUB | PROJECTS
+  name          String  // i18n JSON
+  description   String  // i18n JSON
+  image         String?
+  pricingModel  String  @default("FIXED") // FIXED | DEPOSIT | SPECIAL
+  priceTRY      Int?    // minor-less whole units
+  priceUSD      Int?
+  depositPct    Int?    // 5..30 or custom
+  market        String  @default("BOTH") // TR | GLOBAL | BOTH
+  audience      String  @default("B2C") // B2C | B2B | BOTH
+  turnaroundDays Int?
+  needsPreferredDate Boolean @default(false)
+  productionCostIncluded Boolean @default(true)
+  athleteConfirmRequired Boolean @default(true)
+  contractTerms String? // i18n JSON
+  salesCount    Int     @default(0)
+  active        Boolean @default(true)
+  createdAt     DateTime @default(now())
+
+  orders   Order[]
+  requests SpecialRequest[]
+  @@unique([vendorId, slug])
+}
+
+model SpecialRequest {
+  id            String   @id @default(cuid())
+  vendorId      String
+  vendor        Vendor   @relation(fields: [vendorId], references: [id])
+  variantId     String
+  variant       ServiceVariant @relation(fields: [variantId], references: [id])
+  userId        String?
+  user          User?    @relation(fields: [userId], references: [id])
+  fullName      String
+  email         String
+  phone         String?
+  brief         String
+  preferredDate String?
+  notes         String?
+  market        String   // TR | GLOBAL
+  status        String   @default("NEW") // NEW | QUOTED | CLOSED
+  createdAt     DateTime @default(now())
+
+  orders Order[]
+}
+
+model PromoCode {
+  id        String   @id @default(cuid())
+  code      String   @unique
+  percent   Int?
+  amountTRY Int?
+  amountUSD Int?
+  active    Boolean  @default(true)
+  expiresAt DateTime?
+  usedCount Int      @default(0)
+  maxUses   Int?
+}
+
+model Order {
+  id            String   @id @default(cuid())
+  number        String   @unique // ATH-XXXXXX
+  userId        String?
+  user          User?    @relation(fields: [userId], references: [id])
+  vendorId      String
+  vendor        Vendor   @relation(fields: [vendorId], references: [id])
+  variantId     String
+  variant       ServiceVariant @relation(fields: [variantId], references: [id])
+  requestId     String?
+  request       SpecialRequest? @relation(fields: [requestId], references: [id])
+
+  market        String   // TR | GLOBAL
+  currency      String   // TRY | USD
+  gateway       String   // PAYTR | STRIPE
+  pricingModel  String
+  fullPrice     Int
+  discount      Int      @default(0)
+  total         Int      // after discount
+  depositPct    Int?
+  dueNow        Int      // charged online
+  balanceDue    Int      @default(0) // remaining EFT
+  balancePaid   Boolean  @default(false)
+  promoCode     String?
+
+  status        String   @default("AWAITING_PAYMENT")
+  // AWAITING_PAYMENT | PAYMENT_RECEIVED | PENDING_APPROVAL | SENT_TO_ATHLETE | ATHLETE_APPROVED | DELIVERED | CANCELLED | REFUNDED
+  estimatedDelivery String?
+  customerType  String   @default("B2C")
+  fullName      String
+  companyName   String?
+  email         String
+  phone         String
+  billingAddress String
+  taxNumber     String?
+  preferredDate String?
+  notes         String?
+  consentAt     DateTime @default(now())
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  payments Payment[]
+  events   OrderEvent[]
+}
+
+model Payment {
+  id        String   @id @default(cuid())
+  orderId   String
+  order     Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  gateway   String
+  reference String
+  amount    Int
+  currency  String
+  status    String   // SUCCESS | FAILED | PENDING
+  createdAt DateTime @default(now())
+}
+
+model OrderEvent {
+  id        String   @id @default(cuid())
+  orderId   String
+  order     Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  status    String
+  note      String?
+  createdAt DateTime @default(now())
+}
+
+model Banner {
+  id       String  @id @default(cuid())
+  title    String  // i18n JSON
+  subtitle String  // i18n JSON
+  cta      String  // i18n JSON
+  href     String
+  image    String
+  color    String  @default("#111827")
+  order    Int     @default(0)
+  active   Boolean @default(true)
+}
+
+model CmsPage {
+  id    String @id @default(cuid())
+  slug  String @unique // about | how-it-works | privacy | terms | kvkk
+  title String // i18n JSON
+  body  String // i18n JSON
+}
+
+model Subscriber {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  locale    String   @default("en")
+  createdAt DateTime @default(now())
+}
+
+model Setting {
+  key   String @id
+  value String
+}
