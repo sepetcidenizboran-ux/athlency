@@ -43,7 +43,7 @@ const vendors: any[] = [
     short: J("Milli futbolcu, orta saha.", "National team midfielder.", "لاعبة منتخب وطني، خط الوسط."),
     long: J("Sahada oyun kurucu kimliği ve sosyal medyadaki samimi dili ile geniş bir kitleye ulaşan milli futbolcu. Marka iş birlikleri, selam videoları ve imzalı ürünler için resmi kanal.", "A national-team playmaker with a warm, engaged social following. The official channel for brand collaborations, personalised videos and signed items.", "لاعبة منتخب وطني بحضور دافئ على مواقع التواصل. القناة الرسمية للتعاون مع العلامات التجارية والفيديوهات المخصصة والقطع الموقّعة."),
     v: [["signed-jersey"], ["signed-ball"], ["greeting-video"], ["ig-story"], ["ig-post"], ["reels"], ["live-stream"], ["meet-greet"], ["qa-video"], ["motivational-speaking", 1, { audience: "BOTH" }], ["talk-panel"], ["ambassadorship", 1, { audience: "B2B" }]] },
-  { slug: "baris-alper", name: "Barış Alper", kind: "ATHLETE", sports: ["football"], featured: true, rank: 96, aud: "BOTH", accent: ["#6d3df0", "#1a0a52"],
+  { slug: "baris-alper", name: "Barış Alper", kind: "ATHLETE", sports: ["football"], featured: true, rank: 96, aud: "BOTH", accent: ["#6d3df0", "#1a0a52"], photo: "/img/athletes/baris-alper.jpg",
     short: J("Süper Lig forveti, güçlü ve hızlı.", "Top-flight forward — fast and powerful.", "مهاجم في الدوري الممتاز — سريع وقوي."),
     long: J("Taraftarın sevdiği enerjik oyun tarzıyla öne çıkan forvet. İmzalı ürünler, sosyal medya içerikleri ve özel buluşmalar.", "A crowd-favourite forward known for relentless energy. Signed items, social content and private meet-ups.", "مهاجم محبوب لدى الجماهير بأسلوبه الحيوي. قطع موقّعة ومحتوى اجتماعي ولقاءات خاصة."),
     v: [["signed-jersey", 1.6], ["match-worn-jersey", 1.8], ["signed-ball", 1.4], ["greeting-video", 1.6], ["ig-story", 2], ["reels", 2], ["meet-greet", 1.5], ["private-training"], ["launch-attendance"], ["giveaway", 1.2]] },
@@ -115,7 +115,7 @@ async function main() {
     const created = await db.vendor.create({
       data: {
         slug: v.slug, name: v.name, kind: v.kind, shortDesc: v.short, longDesc: v.long, accent: v.accent[0],
-        images: JSON.stringify([athletePlaceholder(v.kind, v.sports), `${v.accent[1]}|${v.accent[0]}`, `${v.accent[0]}|#0b0b0f`]),
+        images: JSON.stringify([v.photo ?? athletePlaceholder(v.kind, v.sports), `${v.accent[1]}|${v.accent[0]}`, `${v.accent[0]}|#0b0b0f`]),
         featured: v.featured, rankScore: v.rank, audience: v.aud,
         sports: { create: v.sports.map((s: string) => ({ sportId: sportId[s] })) },
       },
