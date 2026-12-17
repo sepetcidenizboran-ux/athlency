@@ -10,6 +10,8 @@ import { isApprovedCorporate } from "@/lib/auth";
 import { loadVendors } from "@/lib/catalog";
 import { AthleteCard } from "./AthleteCard";
 import Link from "next/link";
+import { getAT } from "@/lib/account-i18n";
+import { toggleFavoriteAction } from "@/app/actions/account";
 
 export async function loadVendorPage(localeParam: string, slug: string) {
   const ctx = await getCtx(localeParam);
@@ -24,6 +26,8 @@ export async function VendorPage({ locale, slug, variant }: { locale: string; sl
   const { ctx, vendor, visible } = await loadVendorPage(locale, slug);
   const { t, market, currency, user } = ctx;
   const images = JSON.parse(vendor.images) as string[];
+  const isFav = user ? !!(await db.favorite.findUnique({ where: { userId_vendorId: { userId: user.id, vendorId: vendor.id } } })) : false;
+  const at = getAT(ctx.locale);
   const pendingCorp = user?.role === "CORPORATE" && !isApprovedCorporate(user);
   const loginHref = `/${ctx.locale}/login?next=${encodeURIComponent(`/${ctx.locale}/athlete/${slug}`)}`;
   const fmt = (n: number) => formatMoney(n, currency, ctx.locale);
@@ -56,7 +60,15 @@ export async function VendorPage({ locale, slug, variant }: { locale: string; sl
         </div>
         <div>
           <div className="flex flex-wrap gap-2">{vendor.kind === "CLUB" && <span className="pill">{t.clubs}</span>}{vendor.sports.map((s) => <Link key={s.sportId} href={`/${ctx.locale}/athletes?sport=${s.sport.slug}`} className="pill">#{L(s.sport.name, ctx.locale).toLowerCase()}</Link>)}</div>
-          <h1 className="display text-4xl md:text-5xl leading-none mt-1">{vendor.name}</h1>
+          <div className="flex items-start justify-between gap-3">
+            <h1 className="display text-4xl md:text-5xl leading-none mt-1">{vendor.name}</h1>
+            {user ? (
+              <form action={toggleFavoriteAction} className="shrink-0">
+                <input type="hidden" name="vendorId" value={vendor.id} />
+                <button aria-pressed={isFav} className={`btn min-h-11 text-sm ${isFav ? "btn-brand" : "btn-ghost"}`}>{isFav ? "♥" : "♡"} {isFav ? at.delFav : at.addFav}</button>
+              </form>
+            ) : <Link href={loginHref} className="btn btn-ghost min-h-11 text-sm shrink-0">♡ {at.signInFav}</Link>}
+          </div>
           <p className="text-lg font-semibold mt-3">{L(vendor.shortDesc, ctx.locale)}</p>
           <h2 className="display text-sm text-slate-500 mt-6">{t.about_athlete}</h2>
           <p className="mt-1 text-slate-700 leading-relaxed">{L(vendor.longDesc, ctx.locale)}</p>

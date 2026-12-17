@@ -8,6 +8,7 @@ export function Form({ action, children, className = "grid gap-4" }: { action: (
     <form action={run} className={className} aria-busy={pending}>
       {children}
       {state?.error && <p role="alert" className="text-red-600 text-sm font-semibold">{state.error}</p>}
+      {state?.ok && <p role="status" className="text-emerald-700 text-sm font-semibold">{state.ok}</p>}
       <fieldset disabled={pending} className="contents"><SubmitSlot pending={pending} /></fieldset>
     </form>
   );

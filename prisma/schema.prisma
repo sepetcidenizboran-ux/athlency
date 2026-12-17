@@ -25,6 +25,7 @@ model User {
   requests     SpecialRequest[]
   resetTokens  PasswordReset[]
   application  VendorApplication?
+  favorites    Favorite[]
 }
 
 model CorporateProfile {
@@ -76,6 +77,7 @@ model Vendor {
 
   sports   VendorSport[]
   variants ServiceVariant[]
+  favoredBy Favorite[]
   orders   Order[]
   requests SpecialRequest[]
 }
@@ -260,4 +262,14 @@ model VendorApplication {
   status       String   @default("PENDING") // PENDING | APPROVED | REJECTED
   rejectReason String?
   createdAt    DateTime @default(now())
+}
+
+model Favorite {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  vendorId  String
+  vendor    Vendor   @relation(fields: [vendorId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  @@unique([userId, vendorId])
 }

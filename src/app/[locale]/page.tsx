@@ -130,6 +130,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
             <source media="(max-width: 767px)" srcSet={heroMobSrcSet} sizes="100vw" />
             <img src={heroImg} srcSet={heroSrcSet} sizes="100vw" alt="" fetchPriority="high" decoding="async" />
           </picture>
+          <video className="hero-video" src="/img/hero/hero-loop.mp4" poster="/img/hero/hero-loop-poster.jpg" autoPlay muted loop playsInline preload="auto" />
         </div>
         <div className="relative max-w-7xl mx-auto px-4 pt-12 pb-20 md:pt-16 md:pb-28 lg:pb-32 lg:min-h-[32rem] flex items-center">
           <div className="max-w-xl">
