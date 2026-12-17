@@ -162,6 +162,8 @@ body.sf:has(.home-v4) .site-footer { margin-top: 5rem; }
 .home-v4 .hero-art .hero-video { display: none; position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 75% 30%; }
 @media (min-width: 768px) and (prefers-reduced-motion: no-preference) { .home-v4 .hero-art .hero-video { display: block; } }
 @media (min-width: 1600px) { .home-v4 .hero-art .hero-video { -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 30%); mask-image: linear-gradient(90deg, transparent 0%, #000 30%); } }
+/* Arka plan videosu: koyu ve sakin, yazı ve telefon önde kalsın */
+.home-v4 .hero-art .hero-video { filter: brightness(.42) saturate(.75) contrast(1.05); }
 
 /* ───────── Homepage hero intro: the hero art starts dark and brightens in three slow steps, then the copy rises in.
    Everything animates opacity/transform only, so it stays on the compositor. ───────── */
@@ -483,3 +485,4 @@ body.sf:has(.home-v4 .end-band) .site-footer { margin-top: 0; }
 @container (max-width: 210px) { .home-v4 .cc__sport { display: none; } }
 .home-v4 .feat-star, .home-v4 .feat-list { min-width: 0; }
 .home-v4 .cc--photo.cc--sm .cc__name { display: none; }
+.home-v4 .cc--photo .cc__sign { width: 44%; top: 10%; inset-inline-end: 4%; }

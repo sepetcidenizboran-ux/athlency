@@ -30,6 +30,9 @@ const DEMO_SLUGS: Record<DemoType, string[]> = {
   event: ["meet-greet", "launch-attendance", "private-training"],
 };
 const DEMO_KEYS = Object.keys(DEMO_SLUGS) as DemoType[];
+// the athlete the phone demo opens with, and athletes kept out of the demo
+const DEMO_LEAD = "zeynep-sonmez";
+const DEMO_SKIP = ["gizem-orge"];
 
 /* copy for the "try an order" hero */
 const TRY: Record<"tr" | "en" | "ar", TryLabels> = {
@@ -265,7 +268,8 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
     types: Object.fromEntries(DEMO_KEYS.map((k) => [k, { label: tryL.types[k].label, desc: h.store.desc[k] }])) as StoreLabels["types"],
   };
   // "try an order" demo: top individual athletes with the services they offer per deliverable type
-  const demoAthletes: DemoAthlete[] = [...all].filter((a) => a.kind === "ATHLETE").sort((a, b) => b.rank - a.rank)
+  const demoAthletes: DemoAthlete[] = [...all].filter((a) => a.kind === "ATHLETE" && !DEMO_SKIP.includes(a.slug))
+    .sort((a, b) => Number(b.slug === DEMO_LEAD) - Number(a.slug === DEMO_LEAD) || b.rank - a.rank)
     .map((a) => ({
       id: a.id, name: a.name, sport: a.sports[0]?.name ?? "", image: a.images.find((x) => x.startsWith("/")) ?? "/img/athletes/football.jpg",
       // per type: the athlete's first matching service (priced, or "on request" for special quotes)
@@ -317,7 +321,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
             <source media="(max-width: 767px)" srcSet={heroMobSrcSet} sizes="100vw" />
             <img src={heroImg} srcSet={heroSrcSet} sizes="100vw" alt="" fetchPriority="high" decoding="async" />
           </picture>
-          <video className="hero-video" src="/img/hero/hero-loop.mp4" poster="/img/hero/hero-loop-poster.jpg" autoPlay muted loop playsInline preload="auto" />
+          <video className="hero-video" src="/img/hero/hero-bg.mp4" autoPlay muted loop playsInline preload="auto" />
           {/* intro: a darkness layer that fades away in three slow steps + a soft violet bloom (opacity-only, composited) */}
           <span className="hero-dark" />
           <span className="hero-bloom" />
@@ -350,11 +354,11 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
               <h2 id="feat-h" className="h-display text-white">{h.featH}</h2>
               <p className="mt-4 text-white/80 md:text-lg max-w-[48ch]">{h.featP}</p>
             </div>
-            <Link href={p("/athletes")} className="zone-btn justify-self-start">{h.seeAthletes}<Arrow /></Link>
+            <Link href={p("/athletes?kind=ATHLETE")} className="zone-btn justify-self-start">{h.seeAthletes}<Arrow /></Link>
           </div>
           <ul className="flex flex-wrap gap-2 mb-10" aria-label={h.bySport}>
             {storeSports.map((s) => (
-              <li key={s.slug}><Link href={p(`/athletes?sport=${s.slug}`)} className="sport-pill">{s.name}</Link></li>
+              <li key={s.slug}><Link href={p(`/athletes?kind=ATHLETE&sport=${s.slug}`)} className="sport-pill">{s.name}</Link></li>
             ))}
           </ul>
           <div className="grid gap-10 lg:gap-14 grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] items-start">

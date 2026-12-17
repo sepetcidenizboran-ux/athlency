@@ -15,7 +15,7 @@ export async function CatalogView({ locale, sp, b2bOnly, base }: { locale: strin
   const num = (s?: string) => (s && !isNaN(Number(s)) ? Number(s) : undefined);
   const list = await loadVendors({
     user, market, locale: loc, q: sp.q, sport: sp.sport, aud: sp.aud, category: sp.category, min: num(sp.min), max: num(sp.max),
-    sort: sp.sort, kind: sp.kind === "CLUB" ? "CLUB" : undefined, b2bOnly,
+    sort: sp.sort, kind: sp.kind === "CLUB" || sp.kind === "ATHLETE" ? sp.kind : undefined, b2bOnly,
   });
   const sports = await db.sport.findMany({ orderBy: { order: "asc" } });
   const sel = (n: string, v: string) => (sp[n] === v ? { selected: true } : {});
