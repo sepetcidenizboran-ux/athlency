@@ -38,3 +38,9 @@ export function athletePlaceholder(kind: string, sports: string[]): string {
   const file = ATHLETE_BY_SPORT[sports[0] ?? ""] ?? "football";
   return `/img/athletes/${file}.jpg`;
 }
+
+/** True for the generic pictures above (sport stand-ins, club picture) and colour placeholders — not a real photo. */
+export function isStandIn(image: string): boolean {
+  if (!image.startsWith("/")) return true;
+  return image === "/img/athletes/club.jpg" || Object.values(ATHLETE_BY_SPORT).some((f) => image === `/img/athletes/${f}.jpg`);
+}

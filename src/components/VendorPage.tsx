@@ -12,13 +12,17 @@ import { AthleteCard } from "./AthleteCard";
 import Link from "next/link";
 import { getAT } from "@/lib/account-i18n";
 import { toggleFavoriteAction } from "@/app/actions/account";
+import { getPT } from "@/lib/profile-i18n";
+import { parseCV } from "@/lib/cv";
+import { ProfileAbout } from "./profile/ProfileAbout";
 
 export async function loadVendorPage(localeParam: string, slug: string) {
   const ctx = await getCtx(localeParam);
   const vendor = await db.vendor.findUnique({ where: { slug }, include: { sports: { include: { sport: true } }, variants: { where: { active: true }, orderBy: { createdAt: "asc" } } } });
   if (!vendor || !vendor.active) notFound();
   const visible = vendor.variants.filter((x) => inMarket(x.market, ctx.market) && canSee(effectiveAudience(vendor.audience, x.audience), ctx.user));
-  if (!visible.length) notFound();
+  // a profile with services, none of which this visitor may see (e.g. corporate-only), stays hidden; a new profile with no services yet is shown
+  if (!visible.length && vendor.variants.length) notFound();
   return { ctx, vendor, visible };
 }
 
@@ -28,6 +32,7 @@ export async function VendorPage({ locale, slug, variant }: { locale: string; sl
   const images = JSON.parse(vendor.images) as string[];
   const isFav = user ? !!(await db.favorite.findUnique({ where: { userId_vendorId: { userId: user.id, vendorId: vendor.id } } })) : false;
   const at = getAT(ctx.locale);
+  const pt = getPT(ctx.locale);
   const pendingCorp = user?.role === "CORPORATE" && !isApprovedCorporate(user);
   const loginHref = `/${ctx.locale}/login?next=${encodeURIComponent(`/${ctx.locale}/athlete/${slug}`)}`;
   const fmt = (n: number) => formatMoney(n, currency, ctx.locale);
@@ -70,14 +75,14 @@ export async function VendorPage({ locale, slug, variant }: { locale: string; sl
             ) : <Link href={loginHref} className="btn btn-ghost min-h-11 text-sm shrink-0">♡ {at.signInFav}</Link>}
           </div>
           <p className="text-lg font-semibold mt-3">{L(vendor.shortDesc, ctx.locale)}</p>
-          <h2 className="display text-sm text-slate-500 mt-6">{t.about_athlete}</h2>
-          <p className="mt-1 text-slate-700 leading-relaxed">{L(vendor.longDesc, ctx.locale)}</p>
+          <ProfileAbout club={vendor.kind === "CLUB"} long={L(vendor.longDesc, ctx.locale)} cv={parseCV(vendor.cv)} locale={ctx.locale} p={pt} sport={vendor.sports[0]?.sport.slug} />
         </div>
       </div>
       <section className="mt-10">
         <h2 className="display text-2xl mb-4">{t.servicesOf}</h2>
-        <VariantPicker key={variant ?? ""} variants={pv} initial={variant ?? ""} loginHref={loginHref} base={`/${ctx.locale}/athlete/${slug}`}
-          text={{ select: t.selectVariant, full: t.fullPrice, depositNow: t.depositNow, balance: t.balanceLater, buy: t.buyNow, request: t.sendRequest, login: t.loginB2B, pending: t.b2bPending, contract: t.contract, confirm: t.athleteConfirm, eta: t.turnaround }} />
+        {!pv.length && <p className="card p-6 text-[var(--muted)]">{pt.noServices.replace("{name}", vendor.name)}</p>}
+        {pv.length > 0 && <VariantPicker key={variant ?? ""} variants={pv} initial={variant ?? ""} loginHref={loginHref} base={`/${ctx.locale}/athlete/${slug}`}
+          text={{ select: t.selectVariant, full: t.fullPrice, depositNow: t.depositNow, balance: t.balanceLater, buy: t.buyNow, request: t.sendRequest, login: t.loginB2B, pending: t.b2bPending, contract: t.contract, confirm: t.athleteConfirm, eta: t.turnaround }} />}
       </section>
       {related.length > 0 && (
         <section className="mt-16">

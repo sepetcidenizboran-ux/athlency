@@ -5,6 +5,11 @@ import { createSession, destroySession, checkPassword, hashPassword } from "@/li
 import { randomBytes } from "node:crypto";
 import { isLocale } from "@/lib/i18n-core";
 import { getDict } from "@/lib/dict";
+import { getPT } from "@/lib/profile-i18n";
+import { cvFromForm } from "@/lib/cv";
+import { pwMissing } from "@/lib/password";
+import { L } from "@/lib/i18n-core";
+import { checkPhotos, filesOf, MAX_PHOTOS, savePhotos } from "@/lib/storage";
 
 const loc = (v: FormDataEntryValue | null) => (typeof v === "string" && isLocale(v) ? v : "en");
 const str = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
@@ -15,7 +20,8 @@ export async function signOutAction(f: FormData) {
   redirect(`/${loc(f.get("locale"))}`);
 }
 
-export type FormState = { error?: string; ok?: string } | undefined;
+// field: the form field an error belongs to (multi-step forms jump back to it)
+export type FormState = { error?: string; ok?: string; field?: string } | undefined;
 
 export async function loginAction(_: FormState, f: FormData): Promise<FormState> {
   const l = loc(f.get("locale"));
@@ -75,15 +81,34 @@ export async function applyAction(_: FormState, f: FormData): Promise<FormState>
   const email = str(f, "email").toLowerCase();
   const password = String(f.get("password") ?? "");
   const displayName = str(f, "displayName");
-  if (!displayName || !str(f, "sports") || !str(f, "fullName")) return { error: "Please fill in all required fields." };
-  if (password.length < 8) return { error: "Password must be at least 8 characters." };
-  if (await db.user.findUnique({ where: { email } })) return { error: getDict(l).emailTaken };
+  const p = getPT(l);
+  if (!str(f, "fullName") || !email) return { error: "Please fill in all required fields.", field: "fullName" };
+  if (pwMissing(password).length) return { error: p.pwWeak, field: "password" };
+  if (password !== String(f.get("password2") ?? "")) return { error: p.pwMismatch, field: "password2" };
+  // sports: picked from our list (slugs) and / or "Other" with a typed name; saved as names, which the approval matches
+  const known = await db.sport.findMany({ where: { slug: { in: f.getAll("sport").map(String) } } });
+  const other = f.getAll("sport").includes("other") ? str(f, "sport_other").slice(0, 40) : "";
+  const sports = [...known.map((sp) => L(sp.name, "tr")), other].filter(Boolean).slice(0, kind === "CLUB" ? 20 : 1).join(", ");
+  if (!displayName) return { error: "Please fill in all required fields.", field: "displayName" };
+  if (!sports) return { error: p.sportRequired, field: "sports" };
+  if (await db.user.findUnique({ where: { email } })) return { error: getDict(l).emailTaken, field: "email" };
+  // photos are checked before anything is saved
+  const main = filesOf(f, "photo").slice(0, 1);
+  if (!main.length) return { error: p.photoRequired, field: "photo" };
+  const checked = await checkPhotos([...main, ...filesOf(f, "gallery").slice(0, MAX_PHOTOS - 1)]);
+  if ("error" in checked) return { error: p[checked.error], field: "photo" };
+  const profile = { tagline: str(f, "tagline").slice(0, 160), cv: cvFromForm(f, l) };
   const user = await db.user.create({
     data: {
       email, passwordHash: await hashPassword(password), fullName: str(f, "fullName"), phone: str(f, "phone") || null, role: kind,
-      application: { create: { kind, displayName, sports: str(f, "sports"), socialUrl: str(f, "socialUrl") || null, note: str(f, "note") || null } },
+      application: { create: {
+        kind, displayName, sports, socialUrl: str(f, "socialUrl") || null, note: str(f, "note").slice(0, 2000) || null,
+        profile: JSON.stringify(profile),
+      } },
     },
   });
+  const images = await savePhotos(checked.ok, `applicants/${user.id}`);
+  await db.vendorApplication.update({ where: { userId: user.id }, data: { images: JSON.stringify(images) } });
   await createSession(user.id);
   redirect(`/${l}/account?pending=1`);
 }

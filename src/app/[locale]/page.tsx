@@ -20,6 +20,8 @@ import { Storefront, type StoreProduct, type StoreLabels } from "@/components/ho
 import { HeroIntro } from "@/components/home/HeroIntro";
 import { HeroField } from "@/components/home/HeroField";
 import { TryOrderHero, type TryLabels, type DemoAthlete, type DemoType } from "@/components/home/TryOrderHero";
+import { getHT } from "@/lib/home-i18n";
+import { GreetingStrip, CustomerPicks, CorporatePicks } from "@/components/home/personal/PersonalPicks";
 
 
 // services used by the "try an order" demo, per deliverable type, in priority order (phase 1 ships nothing: all digital)
@@ -218,6 +220,9 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
   const { locale, t, user, market, currency } = await getCtx((await params).locale);
   const h = H[locale];
   const p = (s: string) => `/${locale}${s}`;
+  // signed in: the same page for everyone, plus a greeting strip and (customers / corporate accounts) personal picks
+  const ht = getHT(locale);
+  const role = user?.role;
   const [banners, sports, all, variants] = await Promise.all([
     db.banner.findMany({ where: { active: true }, orderBy: { order: "asc" } }),
     db.sport.findMany({ orderBy: { order: "asc" } }),
@@ -266,6 +271,17 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
   // the featured-athletes band only links the sports that already have services
   const liveSports = storeSports.filter((s) => store.some((x) => x.sports.includes(s.slug)));
   const tryL = TRY[locale as "tr" | "en" | "ar"];
+  // cards for the personal sections (customers: picks; corporate accounts: packages for companies)
+  const cardOf = (x: (typeof variants)[number]) => {
+    const base = products.find((q) => q.id === x.id);
+    return base ? {
+      ...base, days: x.turnaroundDays, vendorId: x.vendorId, sportsAll: x.vendor.sports.map((s) => s.sport.slug),
+      vendorImage: (JSON.parse(x.vendor.images) as string[])[0] ?? "", vendorKind: x.vendor.kind,
+      sport: x.vendor.sports[0] ? L(x.vendor.sports[0].sport.name, locale) : "",
+    } : null;
+  };
+  const fanCardsAll = role === "CUSTOMER" ? variants.filter((x) => effectiveAudience(x.vendor.audience, x.audience) !== "B2B").map(cardOf).filter((c) => c !== null) : [];
+  const corpCards = role === "CORPORATE" ? variants.filter((x) => effectiveAudience(x.vendor.audience, x.audience) !== "B2C").map(cardOf).filter((c) => c !== null) : [];
   const storeLabels: StoreLabels = {
     ...h.store, onRequest: t.onRequest, prev: h.prev, next: h.next,
     types: Object.fromEntries(DEMO_KEYS.map((k) => [k, { label: tryL.types[k].label, desc: h.store.desc[k] }])) as StoreLabels["types"],
@@ -310,6 +326,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
           </feComponentTransfer>
         </filter>
       </svg>
+      {user && <GreetingStrip user={user} locale={locale} h={ht} />}
       {/* 1 · Hero (banner #1 from the admin panel) */}
       <section className="hero-v4 relative overflow-hidden text-white" aria-labelledby="hero-h" data-intro={demoAthletes.length ? "play" : undefined}>
         <div className="hero-art" aria-hidden="true">
@@ -338,8 +355,18 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
         {demoAthletes.length ? <HeroIntro src="/video/athlency-logo-intro.mp4" skip={{ tr: "Geç", en: "Skip", ar: "تخطٍّ" }[locale] ?? "Skip"} /> : null}
       </section>
 
-      {/* 2-3 · The hero's four service types as filters + the fan storefront */}
-      <Storefront products={store} sports={storeSports} labels={storeLabels} base={`/${locale}`} />
+      {/* 2-3 · The hero's four service types as filters + the fan storefront; signed-in picks sit right under the type cards */}
+      <Storefront
+        products={store}
+        sports={storeSports}
+        labels={storeLabels}
+        base={`/${locale}`}
+        afterTypes={
+          user && role === "CUSTOMER" ? <CustomerPicks user={user} h={ht} cards={fanCardsAll} l={storeLabels} />
+          : user && role === "CORPORATE" ? <CorporatePicks user={user} locale={locale} h={ht} cards={corpCards} l={storeLabels} />
+          : null
+        }
+      />
       {/* 4 · Featured athletes, laid out like a magazine spread: one athlete large, the next ones as a ruled list */}
       <section className="zone zone-violet mt-20 md:mt-28" aria-labelledby="feat-h">
         <Pitch />
@@ -417,7 +444,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
         );
       })}
 
-      {/* 6 · Corporate: a lavender field of its own for clubs and brands */}
+      {/* 6 · Corporate: a lavender field of its own for clubs and brands (corporate accounts have it at the top) */}
       <section className="zone zone-lilac" aria-labelledby="corp-h">
         <div className="max-w-7xl mx-auto px-4 py-16 md:py-24 grid gap-10 lg:gap-14 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] items-center">
           <div>

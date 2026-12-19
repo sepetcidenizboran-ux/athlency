@@ -7,7 +7,8 @@ import { norm } from "./search-norm";
 
 export type Query = { q?: string; sport?: string; aud?: string; category?: string; min?: number; max?: number; sort?: string; kind?: string; b2bOnly?: boolean };
 
-export async function loadVendors(opts: { user: SessionUser | null; market: Market; locale: Locale } & Query) {
+/** `includeEmpty`: also list published profiles that have no services yet (athletes / clubs pages), unless a service filter is set. */
+export async function loadVendors(opts: { user: SessionUser | null; market: Market; locale: Locale; includeEmpty?: boolean } & Query) {
   const { user, market, locale } = opts;
   const vendors = await db.vendor.findMany({
     where: { active: true },
@@ -18,7 +19,8 @@ export async function loadVendors(opts: { user: SessionUser | null; market: Mark
     const visible = v.variants.filter((x) => inMarket(x.market, market) && canSee(effectiveAudience(v.audience, x.audience), user));
     return { v, visible };
   }).filter(({ v, visible }) => {
-    if (!visible.length) return false;
+    const empty = !v.variants.length && !!opts.includeEmpty && !opts.aud && !opts.category && opts.min == null && opts.max == null && !opts.b2bOnly;
+    if (!visible.length && !empty) return false;
     if (opts.kind && v.kind !== opts.kind) return false;
     if (opts.b2bOnly && !visible.some((x) => effectiveAudience(v.audience, x.audience) !== "B2C")) return false;
     if (opts.sport && !v.sports.some((s) => s.sport.slug === opts.sport)) return false;
@@ -37,7 +39,7 @@ export async function loadVendors(opts: { user: SessionUser | null; market: Mark
       }
       return true;
     });
-    return match.length > 0;
+    return empty || match.length > 0;
   });
   const out = rows.map(({ v, visible }) => {
     const prices = visible.map((x) => priceFor(x, market)).filter((p): p is number => p != null);
@@ -47,7 +49,7 @@ export async function loadVendors(opts: { user: SessionUser | null; market: Mark
       audience: v.audience, featured: v.featured, rank: v.rankScore, createdAt: v.createdAt.getTime(),
       count: visible.length, minPrice: prices.length ? Math.min(...prices) : null, sales: visible.reduce((a, x) => a + x.salesCount, 0),
       hasB2B: visible.some((x) => effectiveAudience(v.audience, x.audience) !== "B2C"),
-      b2bOnly: visible.every((x) => effectiveAudience(v.audience, x.audience) === "B2B"),
+      b2bOnly: visible.length > 0 && visible.every((x) => effectiveAudience(v.audience, x.audience) === "B2B"),
     };
   });
   const s = opts.sort ?? "recommended";

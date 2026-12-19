@@ -123,8 +123,10 @@ export function ChipRail({ label, prev, next, children }: { label: string; prev:
   );
 }
 
-export function Storefront({ products, sports, labels: l, base }: {
+export function Storefront({ products, sports, labels: l, base, overlap = true, afterTypes }: {
   products: StoreProduct[]; sports: { slug: string; name: string }[]; labels: StoreLabels; base: string;
+  overlap?: boolean; // the type cards sit over the foot of the hero above (off when other sections come first)
+  afterTypes?: React.ReactNode; // personal sections shown between the type cards and the marketplace grid
 }) {
   const [type, setType] = useState<DemoType | null>(null);
   const [sport, setSport] = useState<string | null>(null);
@@ -149,7 +151,7 @@ export function Storefront({ products, sports, labels: l, base }: {
   return (
     <>
       {/* service types, overlapping the hero's foot; same four types and icons as the hero */}
-      <section className="relative z-10 max-w-7xl mx-auto px-4 -mt-12 md:-mt-14" aria-label={l.filterBy}>
+      <section className={`relative z-10 max-w-7xl mx-auto px-4 ${overlap ? "-mt-12 md:-mt-14" : "mt-14 md:mt-20"}`} aria-label={l.filterBy}>
         <ul className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">
           {DEMO_TYPES.map((t) => (
             <li key={t}>
@@ -165,6 +167,8 @@ export function Storefront({ products, sports, labels: l, base }: {
           ))}
         </ul>
       </section>
+
+      {afterTypes}
 
       {/* fan marketplace grid */}
       <section className="max-w-7xl mx-auto px-4 mt-12 md:mt-16 scroll-mt-24" aria-labelledby="market-h">

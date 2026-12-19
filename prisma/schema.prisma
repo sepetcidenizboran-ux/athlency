@@ -71,6 +71,7 @@ model Vendor {
   rankScore    Int      @default(0)
   audience     String   @default("B2C") // B2C | B2B | BOTH
   active       Boolean  @default(true)
+  cv           String?  // JSON: career, honours, facts — see src/lib/cv.ts
   ownerUserId  String?  @unique // Phase 2 self-service
   owner        User?    @relation(fields: [ownerUserId], references: [id])
   createdAt    DateTime @default(now())
@@ -79,6 +80,7 @@ model Vendor {
   variants ServiceVariant[]
   favoredBy Favorite[]
   orders   Order[]
+  availability VendorAvailability[]
   requests SpecialRequest[]
 }
 
@@ -259,6 +261,8 @@ model VendorApplication {
   sports       String   // free text, e.g. "Football, Futsal"
   socialUrl    String?
   note         String?
+  profile      String?  // JSON: { tagline, cv } written at sign-up — copied to the vendor on approval
+  images       String?  // JSON array of uploaded photo URLs (first = main photo)
   status       String   @default("PENDING") // PENDING | APPROVED | REJECTED
   rejectReason String?
   createdAt    DateTime @default(now())
@@ -272,4 +276,15 @@ model Favorite {
   vendor    Vendor   @relation(fields: [vendorId], references: [id], onDelete: Cascade)
   createdAt DateTime @default(now())
   @@unique([userId, vendorId])
+}
+
+// A day the athlete / club marked as free for in-person services (meet & greet, training, launches, matchdays…).
+// Only the days they pick count; a confirmed order on a day takes it (see src/lib/availability.ts).
+model VendorAvailability {
+  id       String @id @default(cuid())
+  vendorId String
+  vendor   Vendor @relation(fields: [vendorId], references: [id], onDelete: Cascade)
+  date     String // YYYY-MM-DD, Türkiye time
+  @@unique([vendorId, date])
+  @@index([date])
 }

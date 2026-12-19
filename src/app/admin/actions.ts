@@ -157,14 +157,29 @@ export async function applicationDecision(f: FormData) {
   let slug = base; for (let i = 2; await db.vendor.findUnique({ where: { slug } }); i++) slug = `${base}-${i}`;
   const text = app.note || app.displayName;
   const allSports = await db.sport.findMany();
-  const wanted = app.sports.toLowerCase();
-  const matched = allSports.filter((sp) => Object.values(JSON.parse(sp.name) as Record<string, string>).some((nm) => nm && wanted.includes(nm.toLowerCase())));
+  // the sign-up saves the chosen sports as names separated by commas ("Futbol, Basketbol"); whole names only, so "Masa Tenisi" isn't also Tennis
+  const low = (x: string) => x.trim().toLocaleLowerCase("tr-TR");
+  const wanted = new Set(app.sports.split(/[,;\n]/).map(low).filter(Boolean));
+  const matched = allSports.filter((sp) => Object.values(JSON.parse(sp.name) as Record<string, string>).some((nm) => nm && wanted.has(low(nm))));
   const sportIds = matched.map((sp) => sp.id);
+  // what the applicant wrote and uploaded at sign-up becomes their profile (same text in every language until they translate it)
+  const profile = (() => { try { return JSON.parse(app.profile ?? "{}") as { tagline?: string; cv?: unknown }; } catch { return {}; } })();
+  const photos = (() => { try { return JSON.parse(app.images ?? "[]") as string[]; } catch { return []; } })();
+  const tagline = profile.tagline || text.slice(0, 90);
+  const all = (s: string) => JSON.stringify({ tr: s, en: s, ar: s });
   await db.vendor.create({ data: {
     slug, name: app.displayName, kind: app.kind, audience: "BOTH", active: false, accent: "#4310bd",
-    shortDesc: JSON.stringify({ tr: text.slice(0, 90), en: text.slice(0, 90), ar: text.slice(0, 90) }), longDesc: JSON.stringify({ tr: text, en: text, ar: text }),
-    images: JSON.stringify([athletePlaceholder(app.kind, matched.map((sp) => sp.slug)), "#4310bd|#0b0b0f"]), ownerUserId: app.userId, sports: { create: sportIds.map((sportId) => ({ sportId })) },
+    shortDesc: all(tagline), longDesc: all(text), cv: profile.cv ? JSON.stringify(profile.cv) : null,
+    images: JSON.stringify(photos.length ? photos : [athletePlaceholder(app.kind, matched.map((sp) => sp.slug))]),
+    ownerUserId: app.userId, sports: { create: sportIds.map((sportId) => ({ sportId })) },
   } });
   await db.vendorApplication.update({ where: { id: app.id }, data: { status: "APPROVED", rejectReason: null } });
   done("/admin/applications"); done("/admin/vendors");
+}
+
+/** Shows / hides an athlete or club on the site (Athletes, Clubs, search, their profile page). */
+export async function setVendorActive(f: FormData) {
+  await requireAdmin();
+  await db.vendor.update({ where: { id: s(f, "id") }, data: { active: s(f, "active") === "1" } });
+  done("/admin/vendors"); done("/admin/applications");
 }

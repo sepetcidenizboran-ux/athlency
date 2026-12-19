@@ -24,7 +24,7 @@ const A = {
       all: "Tümü", search: "Ara", searchPh: "Sporcu adı, branş ya da hizmet ara", offer: "Ne sunuyor", anyOffer: "Hepsi",
       offers: { video: "Kişisel video", signed: "Dijital imza", social: "Sosyal medya", event: "Etkinlik", corporate: "Kurumsal" },
       sort: "Sırala", sorts: { recommended: "Önerilen", popular: "En popüler", price_asc: "En uygun fiyat", newest: "Yeni katılanlar", az: "A'dan Z'ye" },
-      results: "sporcu", clear: "Temizle", clearAll: "Filtreleri temizle", from: "Başlangıç", services: "hizmet", prev: "Önceki", next: "Sonraki",
+      results: "sporcu", clear: "Temizle", clearAll: "Filtreleri temizle", from: "Başlangıç", soon: "Yakında", services: "hizmet", prev: "Önceki", next: "Sonraki",
       empty: "Bu seçime uyan sporcu yok.", emptySport: "{sport} branşında henüz sporcu yok.",
       emptyHint: "Başka bir branşa bak ya da bu branşın ilk sporcusu sen ol.", join: "Sporcu olarak katıl", sportsLabel: "Branşlar",
     },
@@ -39,7 +39,7 @@ const A = {
       all: "All", search: "Search", searchPh: "Search an athlete, sport or service", offer: "Offers", anyOffer: "Anything",
       offers: { video: "Personal video", signed: "Digital signature", social: "Social media", event: "Events", corporate: "Corporate" },
       sort: "Sort", sorts: { recommended: "Recommended", popular: "Most popular", price_asc: "Lowest price", newest: "Newly joined", az: "A to Z" },
-      results: "athletes", clear: "Clear", clearAll: "Clear filters", from: "From", services: "services", prev: "Previous", next: "Next",
+      results: "athletes", clear: "Clear", clearAll: "Clear filters", from: "From", soon: "Coming soon", services: "services", prev: "Previous", next: "Next",
       empty: "No athletes match this selection.", emptySport: "No {sport} athletes yet.",
       emptyHint: "Try another sport, or be the first athlete in this one.", join: "Join as an athlete", sportsLabel: "Sports",
     },
@@ -54,7 +54,7 @@ const A = {
       all: "الكل", search: "بحث", searchPh: "ابحث عن رياضي أو رياضة أو خدمة", offer: "ماذا يقدّم", anyOffer: "الكل",
       offers: { video: "فيديو شخصي", signed: "توقيع رقمي", social: "مواقع التواصل", event: "فعاليات", corporate: "للشركات" },
       sort: "الترتيب", sorts: { recommended: "مقترح", popular: "الأكثر شعبية", price_asc: "الأقل سعرًا", newest: "المنضمون حديثًا", az: "أبجديًا" },
-      results: "رياضي", clear: "مسح", clearAll: "مسح الفلاتر", from: "ابتداءً من", services: "خدمة", prev: "السابق", next: "التالي",
+      results: "رياضي", clear: "مسح", clearAll: "مسح الفلاتر", from: "ابتداءً من", soon: "قريبًا", services: "خدمة", prev: "السابق", next: "التالي",
       empty: "لا يوجد رياضيون لهذا الاختيار.", emptySport: "لا يوجد رياضيون في {sport} بعد.",
       emptyHint: "جرّب رياضة أخرى، أو كن أول رياضي فيها.", join: "انضم كرياضي", sportsLabel: "الرياضات",
     },
@@ -89,7 +89,7 @@ export default async function Athletes({ params, searchParams }: { params: Promi
   const a = A[locale];
   const p = (s: string) => `/${locale}${s}`;
   const [vendors, services, sportRows] = await Promise.all([
-    loadVendors({ user, market, locale, kind: "ATHLETE" }),
+    loadVendors({ user, market, locale, kind: "ATHLETE", includeEmpty: true }),
     loadServices({ user, market, locale, currency }),
     db.sport.findMany({ orderBy: { order: "asc" } }),
   ]);

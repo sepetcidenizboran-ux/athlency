@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { getCtx } from "@/lib/ctx";
 import { getAT } from "@/lib/account-i18n";
 import { AccountNav } from "@/components/AccountNav";
+import { getCT } from "@/lib/calendar-i18n";
 
 /* Everything after sign-in lives here: one shell with a side menu, one page per section. */
 export default async function AccountLayout({ children, params }: { children: React.ReactNode; params: Promise<{ locale: string }> }) {
@@ -17,6 +18,7 @@ export default async function AccountLayout({ children, params }: { children: Re
       { href: `${base}/services`, label: a.navV.services, icon: "◈" },
       { href: `${base}/earnings`, label: a.navV.earnings, icon: "₺" },
       { href: `${base}/shop`, label: a.navV.shop, icon: "★" },
+      { href: `${base}/calendar`, label: getCT(locale).nav, icon: "▦" },
     ] : [
       { href: `${base}/orders`, label: a.nav.orders, icon: "▤" },
       ...(user.role === "CORPORATE" ? [{ href: `${base}/requests`, label: a.navV.requests, icon: "✎" }] : []),

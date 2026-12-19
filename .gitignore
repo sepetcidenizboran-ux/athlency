@@ -44,3 +44,6 @@ next-env.d.ts
 *.log
 prisma/*.db
 prisma/*.db-journal
+
+# photos uploaded through the site (local storage; see src/lib/storage.ts)
+/uploads

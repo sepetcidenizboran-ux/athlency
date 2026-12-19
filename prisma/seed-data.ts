@@ -5,6 +5,7 @@
 */
 import { athletePlaceholder } from "../src/lib/covers";
 import { titleCaseJSON } from "../src/lib/titlecase";
+import { CVS } from "./seed-cv";
 
 export const J = (tr: string, en: string, ar: string) => JSON.stringify({ tr, en, ar });
 
@@ -117,6 +118,7 @@ export const vendorData = (v: any, sportId: Record<string, string>) => ({
   slug: v.slug, name: v.name, kind: v.kind, shortDesc: v.short, longDesc: v.long, accent: v.accent[0],
   images: JSON.stringify([v.photo ?? athletePlaceholder(v.kind, v.sports), `${v.accent[1]}|${v.accent[0]}`, `${v.accent[0]}|#0b0b0f`]),
   featured: v.featured, rankScore: v.rank, audience: v.aud,
+  cv: CVS[v.slug] ? JSON.stringify(CVS[v.slug]) : null,
   sports: { create: v.sports.map((s: string) => ({ sportId: sportId[s] })) },
 });
 

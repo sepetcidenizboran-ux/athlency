@@ -21,7 +21,7 @@ const C = {
     stats: { clubs: "kulüp", sports: "branş", services: "hizmet" }, cta: "Kulüpleri gör", ctaExp: "Deneyimler",
     expH: "Kulüp deneyimleri", expP: "Bir maç gününü, bir kampı ya da bir filmi kulübün kendisinden al.", expClubs: "{n} kulüp", from: "Başlangıç",
     listH: "Kulüpler", listP: "Her kulübün sunduğu hizmetler ve fiyatları. Bir hizmete basınca doğrudan sipariş sayfası açılır.",
-    ui: { all: "Tümü", search: "Ara", searchPh: "Kulüp ya da hizmet ara", results: "kulüp", clear: "Temizle", from: "Başlangıç", services: "hizmet",
+    ui: { all: "Tümü", search: "Ara", searchPh: "Kulüp ya da hizmet ara", results: "kulüp", clear: "Temizle", from: "Başlangıç", soon: "Yakında", services: "hizmet",
       view: "Kulübü incele", corp: "Kurumsal", more: "+{n} hizmet daha", empty: "Bu seçime uyan kulüp yok.", join: "Kulübünü ekle" },
     brand: { kicker: "Markalar için", title: "Kulüple aynı formayı giy.", p: "Kurumsal VIP misafirliğinden sosyal sorumluluk projelerine, takım filmlerinden ortak lansmanlara. Onaylı kurumsal hesaplar kulüplerin kurumsal hizmetlerini ve fiyatlarını görür.",
       list: ["Kurumsal VIP ve networking paketleri", "Sosyal sorumluluk projeleri", "Takım tanıtım filmleri", "Talebine göre hazırlanan özel teklifler"], cta: "Kurumsal hesap aç", ctaCorp: "Kurumsal hizmetler" },
@@ -33,7 +33,7 @@ const C = {
     stats: { clubs: "clubs", sports: "sports", services: "services" }, cta: "See the clubs", ctaExp: "Experiences",
     expH: "Club experiences", expP: "Get a matchday, a camp or a film straight from the club.", expClubs: "{n} clubs", from: "From",
     listH: "Clubs", listP: "Every club's services and prices. Tap a service to go straight to its order page.",
-    ui: { all: "All", search: "Search", searchPh: "Search a club or service", results: "clubs", clear: "Clear", from: "From", services: "services",
+    ui: { all: "All", search: "Search", searchPh: "Search a club or service", results: "clubs", clear: "Clear", from: "From", soon: "Coming soon", services: "services",
       view: "View club", corp: "Corporate", more: "+{n} more services", empty: "No clubs match this selection.", join: "Add your club" },
     brand: { kicker: "For brands", title: "Wear the same shirt as the club.", p: "From corporate VIP hospitality to CSR projects, team films to joint launches. Approved corporate accounts see clubs' corporate services and prices.",
       list: ["Corporate VIP and networking packages", "CSR projects", "Team promo films", "Custom proposals built around your brief"], cta: "Open a corporate account", ctaCorp: "Corporate services" },
@@ -45,7 +45,7 @@ const C = {
     stats: { clubs: "نادٍ", sports: "رياضة", services: "خدمة" }, cta: "شاهد الأندية", ctaExp: "التجارب",
     expH: "تجارب الأندية", expP: "احصل على يوم مباراة أو معسكر أو فيلم من النادي نفسه.", expClubs: "{n} نادٍ", from: "ابتداءً من",
     listH: "الأندية", listP: "خدمات كل نادٍ وأسعارها. اضغط على خدمة لتنتقل مباشرة إلى صفحة الطلب.",
-    ui: { all: "الكل", search: "بحث", searchPh: "ابحث عن نادٍ أو خدمة", results: "نادٍ", clear: "مسح", from: "ابتداءً من", services: "خدمة",
+    ui: { all: "الكل", search: "بحث", searchPh: "ابحث عن نادٍ أو خدمة", results: "نادٍ", clear: "مسح", from: "ابتداءً من", soon: "قريبًا", services: "خدمة",
       view: "عرض النادي", corp: "للشركات", more: "+{n} خدمات أخرى", empty: "لا توجد أندية لهذا الاختيار.", join: "أضف ناديك" },
     brand: { kicker: "للعلامات التجارية", title: "ارتدِ قميص النادي نفسه.", p: "من ضيافة VIP للشركات إلى مشاريع المسؤولية الاجتماعية، ومن أفلام الفريق إلى الإطلاقات المشتركة. الحسابات المؤسسية المعتمدة ترى خدمات الأندية للشركات وأسعارها.",
       list: ["باقات VIP وتواصل للشركات", "مشاريع المسؤولية الاجتماعية", "أفلام ترويجية للفريق", "عروض مخصّصة حسب طلبك"], cta: "افتح حسابًا مؤسسيًا", ctaCorp: "خدمات الشركات" },
@@ -75,7 +75,7 @@ export default async function Clubs({ params, searchParams }: { params: Promise<
   const p = (s: string) => `/${locale}${s}`;
   const corp = isApprovedCorporate(user);
   const [vendors, services, rows] = await Promise.all([
-    loadVendors({ user, market, locale, kind: "CLUB" }),
+    loadVendors({ user, market, locale, kind: "CLUB", includeEmpty: true }),
     loadServices({ user, market, locale, currency }),
     db.vendor.findMany({ where: { kind: "CLUB" }, select: { slug: true, longDesc: true } }),
   ]);

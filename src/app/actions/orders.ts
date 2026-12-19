@@ -11,6 +11,8 @@ import { gatewayFor, gatewayById } from "@/lib/gateways";
 import { newOrderNumber, addEvent, markPaid } from "@/lib/orders";
 import { isLocale } from "@/lib/i18n-core";
 import type { FormState } from "./auth";
+import { checkPickedDate, usesCalendar } from "@/lib/availability";
+import { getCT } from "@/lib/calendar-i18n";
 
 const s = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
 const locOf = (f: FormData) => (isLocale(s(f, "locale")) ? s(f, "locale") : "en");
@@ -31,6 +33,10 @@ export async function placeOrderAction(_: FormState, f: FormData): Promise<FormS
   if (corporate) need.push("company", "tax");
   if (need.some((k) => !s(f, k))) return { error: "Please fill in all required fields." };
   if (f.get("kvkk") !== "on" || f.get("terms") !== "on") return { error: "Please accept the consent checkboxes." };
+  if (usesCalendar(r.variant)) {
+    const d = await checkPickedDate(r.vendor.id, s(f, "date"));
+    if (d !== "ok") return { error: getCT(locale)[d] };
+  }
   const currency = marketCurrency(market);
   const promo = await lookupPromo(s(f, "promo"), currency);
   const amt = computeAmounts({ pricingModel: r.variant.pricingModel, fullPrice: r.price, depositPct: r.variant.depositPct, promo });
@@ -57,6 +63,10 @@ export async function submitRequestAction(_: FormState, f: FormData): Promise<Fo
   if (!r || r.blocked || r.variant.pricingModel !== "SPECIAL") return { error: "This service is not available." };
   if (!s(f, "fullName") || !s(f, "email") || !s(f, "brief")) return { error: "Please fill in all required fields." };
   if (f.get("kvkk") !== "on") return { error: "Please accept the consent checkbox." };
+  if (usesCalendar(r.variant)) {
+    const d = await checkPickedDate(r.vendor.id, s(f, "date"));
+    if (d !== "ok") return { error: getCT(locale)[d] };
+  }
   await db.specialRequest.create({
     data: { vendorId: r.vendor.id, variantId: r.variant.id, userId: user?.id, fullName: s(f, "fullName"), email: s(f, "email").toLowerCase(),
       phone: s(f, "phone") || null, brief: s(f, "brief"), preferredDate: s(f, "date") || null, notes: s(f, "notes") || null, market },

@@ -16,7 +16,7 @@ export type ClubItem = {
   services: { id: string; name: string; href: string; price: string | null; b2b: boolean }[];
 };
 export type ClubLabels = {
-  all: string; search: string; searchPh: string; results: string; clear: string; from: string; onRequest: string;
+  all: string; search: string; searchPh: string; results: string; clear: string; from: string; soon: string; onRequest: string;
   services: string; view: string; corp: string; more: string; empty: string; join: string;
 };
 
@@ -35,7 +35,7 @@ function ClubSheet({ c, l }: { c: ClubItem; l: ClubLabels }) {
         <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-1">
           <h3 className="text-2xl font-extrabold tracking-tight"><Link href={c.href} className="hover:text-[var(--brand)] transition-colors">{c.name}</Link></h3>
           <p className="text-sm text-[var(--muted)] pt-1.5 flex items-center gap-1.5">
-            {c.sports[0] && <SportIcon slug={c.sports[0].slug} size={16} />}{c.sports.map((s) => s.name).join(" · ")} · {c.count} {l.services}
+            {c.sports[0] && <SportIcon slug={c.sports[0].slug} size={16} />}{c.sports.map((s) => s.name).join(" · ")} · {c.count ? `${c.count} ${l.services}` : l.soon}
           </p>
         </div>
         <p className="mt-2 text-[var(--muted)] max-w-[60ch]">{c.long || c.short}</p>

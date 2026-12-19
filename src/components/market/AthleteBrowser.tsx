@@ -25,7 +25,7 @@ export type AthleteItem = {
 };
 export type AthleteLabels = {
   all: string; search: string; searchPh: string; offer: string; anyOffer: string; offers: Record<Offer, string>;
-  sort: string; sorts: Record<Sort, string>; results: string; clear: string; clearAll: string; from: string; onRequest: string;
+  sort: string; sorts: Record<Sort, string>; results: string; clear: string; clearAll: string; from: string; soon: string; onRequest: string;
   services: string; prev: string; next: string; empty: string; emptyHint: string; emptySport: string; join: string; sportsLabel: string;
 };
 
@@ -47,10 +47,10 @@ function AthleteTile({ a, l }: { a: AthleteItem; l: AthleteLabels }) {
         </span>
         <span className="mt-auto pt-2 flex items-end justify-between gap-2 border-t border-[var(--line)]">
           <span className="leading-tight">
-            {a.minPrice ? <><span className="block text-xs text-[var(--muted)]">{l.from}</span><span className="font-extrabold text-lg tabular-nums">{a.minPrice}</span></>
+            {!a.count ? <span className="font-bold text-[var(--muted)]">{l.soon}</span> : a.minPrice ? <><span className="block text-xs text-[var(--muted)]">{l.from}</span><span className="font-extrabold text-lg tabular-nums">{a.minPrice}</span></>
               : <span className="font-bold">{l.onRequest}</span>}
           </span>
-          <span className="text-xs text-[var(--muted)] pb-0.5">{a.count} {l.services}</span>
+          {a.count > 0 && <span className="text-xs text-[var(--muted)] pb-0.5">{a.count} {l.services}</span>}
           <span className="at-go" aria-hidden="true"><span className="rtl:-scale-x-100 inline-block">→</span></span>
         </span>
       </span>

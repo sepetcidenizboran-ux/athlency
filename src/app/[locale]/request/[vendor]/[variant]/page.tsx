@@ -5,6 +5,9 @@ import { L } from "@/lib/i18n-core";
 import { resolvePurchasable } from "@/lib/purchase";
 import { Form, Field, Check } from "@/components/Forms";
 import { submitRequestAction } from "@/app/actions/orders";
+import { availabilityOf, usesCalendar } from "@/lib/availability";
+import { getCT } from "@/lib/calendar-i18n";
+import { DatePicker } from "@/components/calendar/DatePicker";
 
 export default async function RequestPage({ params, searchParams }: { params: Promise<{ locale: string; vendor: string; variant: string }>; searchParams: Promise<{ sent?: string }> }) {
   const p = await params;
@@ -18,6 +21,9 @@ export default async function RequestPage({ params, searchParams }: { params: Pr
     </div>
   );
   if (r.blocked) return <p className="text-center py-20 font-bold">{t.b2bPending}</p>;
+  // in-person services: only the athlete's open days can be picked
+  const cal = usesCalendar(r.variant) ? await availabilityOf(r.vendor.id) : null;
+  const ct = getCT(locale);
   return (
     <div className="max-w-2xl mx-auto px-4 py-8">
       <h1 className="display text-3xl">{t.requestT}</h1>
@@ -30,7 +36,9 @@ export default async function RequestPage({ params, searchParams }: { params: Pr
           <Field label={t.phone} name="phone" type="tel" defaultValue={user?.phone} />
         </div>
         <Field label={t.brief} name="brief" required textarea />
-        <Field label={t.preferredDate} name="date" type="date" />
+        {cal ? <DatePicker open={cal.open} today={cal.today} locale={locale} c={ct}
+          hint={r.vendor.kind === "CLUB" ? ct.pickHintClub : ct.pickHint.replace("{name}", r.vendor.name)} noDays={ct.noDays.replace("{name}", r.vendor.name)} />
+          : <Field label={t.preferredDate} name="date" type="date" />}
         <Field label={t.notes} name="notes" textarea />
         <Check name="kvkk" label={t.consentKvkk} />
         <button className="btn btn-brand">{t.submit}</button>

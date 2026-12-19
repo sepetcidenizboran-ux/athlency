@@ -23,6 +23,8 @@ import { PrismaClient } from "@prisma/client";
 import { titleCaseJSON } from "../src/lib/titlecase";
 import { athletePlaceholder } from "../src/lib/covers";
 import { SPORTS, vendors, vendorData, variantData, type VSpec } from "./seed-data";
+import { CVS } from "./seed-cv";
+import { parseYmd, todayTR, ymd } from "../src/lib/calendar";
 const db = new PrismaClient();
 
 // demo athletes that real athletes replaced in the seed (Elif Kaya → Eda Erdem, Deniz Aksoy → Alperen Şengün,
@@ -35,7 +37,7 @@ async function syncVendors() {
   const sportId = Object.fromEntries((await db.sport.findMany({ select: { id: true, slug: true } })).map((s) => [s.slug, s.id]));
   // the generic pictures a vendor gets when it has no photo of its own
   const standIns = new Set([...SPORTS.map(([s]) => athletePlaceholder("ATHLETE", [s])), athletePlaceholder("ATHLETE", []), athletePlaceholder("CLUB", [])]);
-  let created = 0, photos = 0, hidden = 0, refreshed = 0;
+  let created = 0, photos = 0, hidden = 0, refreshed = 0, cvs = 0;
   for (const v of vendors) {
     const cur = await db.vendor.findUnique({ where: { slug: v.slug }, select: { id: true, images: true } });
     if (!cur) {
@@ -66,8 +68,31 @@ async function syncVendors() {
     });
     refreshed++;
   }
+  // the About CV of a demo profile is filled in only while it has none
+  for (const [slug, cv] of Object.entries(CVS)) cvs += (await db.vendor.updateMany({ where: { slug, cv: null }, data: { cv: JSON.stringify(cv) } })).count;
   for (const [slug, name] of Object.entries(RETIRED)) hidden += (await db.vendor.updateMany({ where: { slug, name, active: true }, data: { active: false } })).count;
-  return { created, photos, hidden, refreshed };
+  return { created, photos, hidden, refreshed, cvs };
+}
+
+// Demo profiles get some open days so the calendar shows on the site; only those that never had any (real athletes pick their own).
+async function demoAvailability() {
+  const today = todayTR();
+  let n = 0;
+  for (const [i, v] of vendors.entries()) {
+    const row = await db.vendor.findUnique({ where: { slug: v.slug }, select: { id: true, _count: { select: { availability: true } } } });
+    if (!row || row._count.availability) continue;
+    const { y, m, d } = parseYmd(today);
+    const days: string[] = [];
+    for (let k = 3; k <= 75; k++) {
+      const t = new Date(Date.UTC(y, m, d + k));
+      const wd = (t.getUTCDay() + 6) % 7; // Monday = 0
+      // weekends, plus one weekday that differs per profile
+      if (wd >= 5 || wd === i % 5) days.push(ymd(t.getUTCFullYear(), t.getUTCMonth(), t.getUTCDate()));
+    }
+    await db.vendorAvailability.createMany({ data: days.map((date) => ({ vendorId: row.id, date })) });
+    n++;
+  }
+  return n;
 }
 
 async function main() {
@@ -110,7 +135,7 @@ async function main() {
     data: { href: "/corporate", cta: JSON.stringify({ tr: "Kurumsala özel", en: "Corporate exclusive", ar: "حصري للشركات" }) },
   });
   const done = [
-    [added, "sports added"], [vs.created, "athletes/clubs added"], [vs.photos, "athlete photos set"], [vs.hidden, "replaced demo athletes hidden"], [vs.refreshed, "athlete profile refreshed"],
+    [added, "sports added"], [vs.created, "athletes/clubs added"], [vs.photos, "athlete photos set"], [vs.hidden, "replaced demo athletes hidden"], [vs.refreshed, "athlete profile refreshed"], [vs.cvs, "About CVs added"], [await demoAvailability(), "demo calendars filled"],
     [special.count, "services made special requests"], [fixed.count, "deposits → fixed price"],
     [renamed.count, "athlete renamed"], [titled, "service names title-cased"], [howFixed, "How It Works text fixed"], [corpBanner.count, "corporate banner relabelled"],
   ].filter(([n]) => n).map(([n, what]) => `${n} ${what}`);

@@ -8,6 +8,9 @@ import { formatMoney } from "@/lib/market";
 import { Form, Field, Check } from "@/components/Forms";
 import { placeOrderAction } from "@/app/actions/orders";
 import { isApprovedCorporate } from "@/lib/auth";
+import { availabilityOf, usesCalendar } from "@/lib/availability";
+import { getCT } from "@/lib/calendar-i18n";
+import { DatePicker } from "@/components/calendar/DatePicker";
 
 export default async function Checkout({ params, searchParams }: { params: Promise<{ locale: string; vendor: string; variant: string }>; searchParams: Promise<{ promo?: string }> }) {
   const p = await params;
@@ -23,6 +26,9 @@ export default async function Checkout({ params, searchParams }: { params: Promi
   const fmt = (n: number) => formatMoney(n, currency, locale);
   const corp = isApprovedCorporate(user);
   const c = user?.corporate;
+  // in-person services: only the athlete's open days can be picked
+  const cal = usesCalendar(r.variant) ? await availabilityOf(r.vendor.id) : null;
+  const ct = getCT(locale);
   return (
     <div className="max-w-5xl mx-auto px-4 py-8">
       <h1 className="display text-3xl mb-1">{t.checkout}</h1>
@@ -39,7 +45,9 @@ export default async function Checkout({ params, searchParams }: { params: Promi
           </div>
           <Field label={t.billing} name="billing" required textarea defaultValue={c?.billingAddress} />
           {corp && <Field label={t.tax} name="tax" required defaultValue={c?.taxNumber} />}
-          {r.variant.needsPreferredDate && <Field label={t.preferredDate} name="date" type="date" />}
+          {cal ? <DatePicker open={cal.open} today={cal.today} locale={locale} c={ct}
+            hint={r.vendor.kind === "CLUB" ? ct.pickHintClub : ct.pickHint.replace("{name}", r.vendor.name)} noDays={ct.noDays.replace("{name}", r.vendor.name)} />
+            : r.variant.needsPreferredDate && <Field label={t.preferredDate} name="date" type="date" />}
           <Field label={t.notes} name="notes" textarea />
           <Check name="kvkk" label={t.consentKvkk} /><Check name="terms" label={t.consentTerms} />
           <button className="btn btn-brand">{t.payNow} · {fmt(amt.dueNow)}</button>

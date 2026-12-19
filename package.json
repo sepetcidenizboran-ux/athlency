@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "predev": "tsx prisma/sync-data.ts",
+    "predev": "node prisma/predev.mjs",
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
