@@ -3,6 +3,7 @@ import type { SessionUser } from "./auth";
 import type { Market } from "./market";
 import { canSee, effectiveAudience, inMarket, priceFor } from "./visibility";
 import { L, type Locale } from "./i18n-core";
+import { norm } from "./search-norm";
 
 export type Query = { q?: string; sport?: string; aud?: string; category?: string; min?: number; max?: number; sort?: string; kind?: string; b2bOnly?: boolean };
 
@@ -12,7 +13,7 @@ export async function loadVendors(opts: { user: SessionUser | null; market: Mark
     where: { active: true },
     include: { sports: { include: { sport: true } }, variants: { where: { active: true } } },
   });
-  const q = opts.q?.trim().toLowerCase();
+  const q = opts.q ? norm(opts.q) : "";
   const rows = vendors.map((v) => {
     const visible = v.variants.filter((x) => inMarket(x.market, market) && canSee(effectiveAudience(v.audience, x.audience), user));
     return { v, visible };
@@ -22,7 +23,7 @@ export async function loadVendors(opts: { user: SessionUser | null; market: Mark
     if (opts.b2bOnly && !visible.some((x) => effectiveAudience(v.audience, x.audience) !== "B2C")) return false;
     if (opts.sport && !v.sports.some((s) => s.sport.slug === opts.sport)) return false;
     if (q) {
-      const hay = [v.name, ...v.sports.map((s) => s.sport.name), ...visible.map((x) => x.name)].join(" ").toLowerCase();
+      const hay = norm([v.name, ...v.sports.map((s) => s.sport.name), ...visible.map((x) => x.name)].join(" "));
       if (!hay.includes(q)) return false;
     }
     const match = visible.filter((x) => {

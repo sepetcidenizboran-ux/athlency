@@ -10,7 +10,8 @@ export type PVariant = {
 };
 export type PText = { select: string; full: string; depositNow: string; balance: string; buy: string; request: string; login: string; pending: string; contract: string; confirm: string; eta: string };
 
-export function VariantPicker({ variants, initial, text, loginHref }: { variants: PVariant[]; initial: string; text: PText; loginHref: string }) {
+/** `base` is the athlete page (/tr/athlete/slug); choosing a service mirrors it into the address as base/service without reloading. */
+export function VariantPicker({ variants, initial, text, loginHref, base }: { variants: PVariant[]; initial: string; text: PText; loginHref: string; base: string }) {
   const [sel, setSel] = useState(variants.find((v) => v.slug === initial)?.slug ?? variants[0]?.slug);
   const v = variants.find((x) => x.slug === sel);
   const groups = [...new Set(variants.map((x) => x.category))];
@@ -24,7 +25,7 @@ export function VariantPicker({ variants, initial, text, loginHref }: { variants
             <h3 className="display text-sm text-slate-500 mb-2">{variants.find((x) => x.category === g)!.catLabel}</h3>
             <div className="grid gap-2" role="radiogroup" aria-label={text.select}>
               {variants.filter((x) => x.category === g).map((x) => (
-                <button key={x.slug} role="radio" aria-checked={x.slug === sel} onClick={() => { setSel(x.slug); history.replaceState(null, "", location.pathname.replace(/\/[^/]+$/, "").replace(/\/athlete\/([^/]+)(\/.*)?$/, "/athlete/$1") + "/" + x.slug); }}
+                <button key={x.slug} role="radio" aria-checked={x.slug === sel} onClick={() => { setSel(x.slug); history.replaceState(null, "", `${base}/${x.slug}`); }}
                   className={`card text-start p-3 flex items-center justify-between gap-3 ${x.slug === sel ? "border-black ring-2 ring-black" : "hover:border-slate-400"}`}>
                   <span className="font-bold">{x.name}</span>
                   <span className="text-sm font-extrabold whitespace-nowrap">{x.full ?? "—"}</span>

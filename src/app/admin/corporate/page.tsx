@@ -6,7 +6,7 @@ export default async function Corp() {
   const users = await db.user.findMany({ where: { role: "CORPORATE" }, include: { corporate: true }, orderBy: [{ corpStatus: "asc" }, { createdAt: "desc" }] });
   return (
     <>
-      <H>Corporate (B2B) approvals</H>
+      <H>Corporate approvals</H>
       <div className="grid gap-3">{users.map((u) => (
         <div key={u.id} className="card p-4 grid md:grid-cols-[1fr_auto] gap-3 text-sm">
           <div><p><b>{u.corporate?.companyName}</b> <span className={`badge ${u.corpStatus === "APPROVED" ? "bg-emerald-100 text-emerald-800" : u.corpStatus === "REJECTED" ? "bg-red-100 text-red-800" : "bg-amber-100 text-amber-900"}`}>{u.corpStatus}</span></p>

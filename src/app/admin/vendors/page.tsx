@@ -11,7 +11,7 @@ export default async function Vendors() {
       <div className="grid md:grid-cols-4 gap-3">
         <F label="Name" name="name" defaultValue={v?.name} required /><F label="Slug (URL)" name="slug" defaultValue={v?.slug} />
         <Sel label="Type" name="kind" value={v?.kind} options={[["ATHLETE", "Athlete"], ["CLUB", "Club"]]} />
-        <Sel label="Audience" name="audience" value={v?.audience} options={[["B2C", "B2C"], ["BOTH", "B2C + B2B"], ["B2B", "B2B only"]]} />
+        <Sel label="Audience" name="audience" value={v?.audience} options={[["B2C", "Individual"], ["BOTH", "Individual + Corporate"], ["B2B", "Corporate only"]]} />
         <F label="Ranking score (higher = first)" name="rankScore" type="number" defaultValue={v?.rankScore ?? 0} /><F label="Accent color" name="accent" defaultValue={v?.accent ?? "#4310bd"} />
       </div>
       <Tri name="short" label="Short description" defaults={v?.shortDesc} /><Tri name="long" label="Detailed description" defaults={v?.longDesc} textarea />

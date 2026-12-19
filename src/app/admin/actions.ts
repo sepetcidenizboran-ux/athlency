@@ -1,5 +1,6 @@
 "use server";
 import { athletePlaceholder } from "@/lib/covers";
+import { titleCaseJSON } from "@/lib/titlecase";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
@@ -41,11 +42,12 @@ export async function deleteVendor(f: FormData) {
 export async function saveVariant(f: FormData) {
   await requireAdmin();
   const id = s(f, "id");
-  const model = s(f, "pricingModel");
+  // deposits are switched off for now: anything that still posts DEPOSIT is saved as a fixed price
+  const model = s(f, "pricingModel") === "DEPOSIT" ? "FIXED" : s(f, "pricingModel");
   const data = {
-    vendorId: s(f, "vendorId"), category: s(f, "category"), slug: slugify(s(f, "slug") || s(f, "name_en")), name: j(f, "name"), description: j(f, "desc"),
+    vendorId: s(f, "vendorId"), category: s(f, "category"), slug: slugify(s(f, "slug") || s(f, "name_en")), name: titleCaseJSON(j(f, "name")), description: j(f, "desc"),
     pricingModel: model, priceTRY: model === "SPECIAL" ? null : n(f, "priceTRY"), priceUSD: model === "SPECIAL" ? null : n(f, "priceUSD"),
-    depositPct: model === "DEPOSIT" ? n(f, "depositPct") : null, market: s(f, "market"), audience: s(f, "audience"),
+    depositPct: null, market: s(f, "market"), audience: s(f, "audience"),
     turnaroundDays: n(f, "turnaroundDays"), needsPreferredDate: f.get("needsPreferredDate") === "on", productionCostIncluded: f.get("productionCostIncluded") === "on",
     athleteConfirmRequired: f.get("athleteConfirmRequired") === "on", contractTerms: s(f, "contract_en") || s(f, "contract_tr") ? j(f, "contract") : null, active: f.get("active") === "on",
   };

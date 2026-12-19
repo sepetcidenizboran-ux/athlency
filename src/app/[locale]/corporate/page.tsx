@@ -4,16 +4,16 @@ import { isApprovedCorporate } from "@/lib/auth";
 import { CatalogView } from "@/components/CatalogView";
 import { PageCover } from "@/components/PageCover";
 
-export default async function B2B({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<Record<string, string | undefined>> }) {
+export default async function Corporate({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<Record<string, string | undefined>> }) {
   const { locale, t, user } = await getCtx((await params).locale);
   if (!isApprovedCorporate(user)) {
     return (
       <>
-      <PageCover img="b2b.jpg" title={t.b2bListingT} sub={t.b2bListingP} />
+      <PageCover img="corporate.jpg" title={t.b2bListingT} sub={t.b2bListingP} />
       <div className="max-w-xl mx-auto px-4 py-14 text-center">
         <p className="text-slate-600">{user?.role === "CORPORATE" ? t.b2bPending : t.b2bDenied}</p>
         {!user && <div className="mt-6 flex justify-center gap-3">
-          <Link className="btn" href={`/${locale}/login?next=/${locale}/b2b`}>{t.signIn}</Link>
+          <Link className="btn" href={`/${locale}/login?next=/${locale}/corporate`}>{t.signIn}</Link>
           <Link className="btn btn-ghost" href={`/${locale}/register/corporate`}>{t.registerCorp}</Link></div>}
       </div>
       </>
@@ -21,8 +21,8 @@ export default async function B2B({ params, searchParams }: { params: Promise<{ 
   }
   return (
     <>
-      <PageCover img="b2b.jpg" title={t.b2bListingT} sub={t.b2bListingP} />
-      <CatalogView locale={locale} sp={await searchParams} b2bOnly base={`/${locale}/b2b`} />
+      <PageCover img="corporate.jpg" title={t.b2bListingT} sub={t.b2bListingP} />
+      <CatalogView locale={locale} sp={await searchParams} b2bOnly base={`/${locale}/corporate`} />
     </>
   );
 }

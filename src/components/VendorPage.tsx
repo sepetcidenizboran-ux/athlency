@@ -76,7 +76,7 @@ export async function VendorPage({ locale, slug, variant }: { locale: string; sl
       </div>
       <section className="mt-10">
         <h2 className="display text-2xl mb-4">{t.servicesOf}</h2>
-        <VariantPicker variants={pv} initial={variant ?? ""} loginHref={loginHref}
+        <VariantPicker key={variant ?? ""} variants={pv} initial={variant ?? ""} loginHref={loginHref} base={`/${ctx.locale}/athlete/${slug}`}
           text={{ select: t.selectVariant, full: t.fullPrice, depositNow: t.depositNow, balance: t.balanceLater, buy: t.buyNow, request: t.sendRequest, login: t.loginB2B, pending: t.b2bPending, contract: t.contract, confirm: t.athleteConfirm, eta: t.turnaround }} />
       </section>
       {related.length > 0 && (

@@ -14,13 +14,13 @@ import { formatMoney } from "@/lib/market";
 import { Portrait } from "@/components/Portrait";
 import { coverFor } from "@/lib/covers";
 import { CollectorCover } from "@/components/home/CollectorCover";
-import { Archivo } from "next/font/google";
+import { display } from "@/lib/fonts";
 import type { Product } from "@/components/home/MarketGrid";
 import { Storefront, type StoreProduct, type StoreLabels } from "@/components/home/Storefront";
+import { HeroIntro } from "@/components/home/HeroIntro";
+import { HeroField } from "@/components/home/HeroField";
 import { TryOrderHero, type TryLabels, type DemoAthlete, type DemoType } from "@/components/home/TryOrderHero";
 
-// condensed display face for headings and collector cards (variable width axis)
-const display = Archivo({ subsets: ["latin", "latin-ext"], axes: ["wdth"], variable: "--font-display", display: "swap" });
 
 // services used by the "try an order" demo, per deliverable type, in priority order (phase 1 ships nothing: all digital)
 const DEMO_SLUGS: Record<DemoType, string[]> = {
@@ -115,7 +115,7 @@ const H = {
     corp: {
       kicker: "Kulüpler ve markalar için", title: "Kampanyanı sporcularla birlikte kuralım.",
       p: "Marka elçiliğinden lansman katılımına, kulüp hizmetlerinden sosyal sorumluluk projelerine. Talebini bırak, ekibimiz sana teklifle dönsün.",
-      list: ["Marka elçiliği ve sosyal medya kampanyaları", "Lansman, konuşma ve etkinlik katılımı", "Onaylı kurumsal hesaplara özel fiyatlar", "Büyük projelerde kapora ile başla, kalanını EFT ile öde"],
+      list: ["Marka elçiliği ve sosyal medya kampanyaları", "Lansman, konuşma ve etkinlik katılımı", "Onaylı kurumsal hesaplara özel fiyatlar", "Talebine göre hazırlanan özel teklifler"],
       cta: "İş birliği talebi", ctaCorp: "Kurumsal hizmetler", club: "Kulüp hizmetleri", projects: "Özel projeler",
     },
     faqH: "Sık sorulan sorular", faqP: "Aklına takılan başka bir şey mi var?", contact: "Bize yaz",
@@ -123,7 +123,7 @@ const H = {
       ["Siparişim ne zaman teslim edilir?", "Her hizmetin kartında ve sayfasında tahmini teslim süresi yazar. Kişisel videolar ve sosyal medya paylaşımları genellikle 5–10 gün içinde hazırlanır. Siparişini sipariş numaranla her an takip edebilirsin."],
       ["İçeriği gerçekten sporcunun kendisi mi hazırlıyor?", "Evet. Siparişin ekibimiz tarafından kontrol edilip doğrudan sporcuya iletilir; sporcu onaylar ve içeriği kendisi hazırlar. Sitedeki sporcu ve kulüp hesaplarının hepsi onaylıdır."],
       ["“Dijital imzalı” ne demek?", "Sporcunun senin adına dijital olarak imzaladığı bir fotoğraf ya da görsel. Dosya olarak teslim edilir, kargo yoktur."],
-      ["Nasıl ödeme yapıyorum?", "Kartla, PayTR ya da Stripe üzerinden kendi para biriminde güvenle ödersin. Etkinlik ve büyük projelerde önce kapora alınır, kalanı sonra ödenir."],
+      ["Nasıl ödeme yapıyorum?", "Kartla, PayTR ya da Stripe üzerinden kendi para biriminde güvenle ödersin. Etkinlik ve özel projelerde önce talebini alırız, fiyatı ve tarihi seninle birlikte netleştiririz."],
       ["Sporcudan özel bir şey isteyebilir miyim?", "Evet. “Teklif iste” yazan hizmetlerde ne istediğini anlatırsın; ekibimiz sporcuyla görüşüp sana fiyat ve tarih önerir."],
       ["Markam ya da kulübüm için iş birliği yapabilir miyim?", "Evet. Kurumsal hesap açtığında kurumsal hizmetleri ve fiyatları görebilir, iş birliği talebi gönderebilirsin."],
     ],
@@ -142,7 +142,7 @@ const H = {
     corp: {
       kicker: "For clubs and brands", title: "Build your campaign with athletes.",
       p: "From brand ambassadorships to launch appearances, club services and CSR projects. Leave a request and our team comes back with a proposal.",
-      list: ["Ambassadorships and social media campaigns", "Launch, keynote and event appearances", "Prices for approved corporate accounts", "Start big projects with a deposit, pay the rest by transfer"],
+      list: ["Ambassadorships and social media campaigns", "Launch, keynote and event appearances", "Prices for approved corporate accounts", "Custom proposals built around your brief"],
       cta: "Request a partnership", ctaCorp: "Corporate services", club: "Club services", projects: "Special projects",
     },
     faqH: "Frequently asked questions", faqP: "Something else on your mind?", contact: "Write to us",
@@ -150,7 +150,7 @@ const H = {
       ["When will my order be delivered?", "Every service shows an estimated delivery time on its card and page. Personal videos and social media posts are usually ready in 5–10 days. You can track your order any time with your order number."],
       ["Does the athlete really make it themselves?", "Yes. Our team checks your order and passes it straight to the athlete, who approves it and creates the content personally. Every athlete and club account on the site is verified."],
       ["What does “digitally signed” mean?", "A photo or image the athlete signs digitally in your name. It is delivered as a file; nothing is shipped."],
-      ["How do I pay?", "By card through PayTR or Stripe, securely and in your own currency. Events and large projects start with a deposit; the rest is paid later."],
+      ["How do I pay?", "By card through PayTR or Stripe, securely and in your own currency. For events and special projects we take your request first and agree the price and date with you."],
       ["Can I ask an athlete for something special?", "Yes. On services marked “Ask for a quote” you describe what you want; our team talks to the athlete and suggests a price and date."],
       ["Can my brand or club partner with athletes?", "Yes. With a corporate account you can see corporate services and prices and send partnership requests."],
     ],
@@ -169,7 +169,7 @@ const H = {
     corp: {
       kicker: "للأندية والعلامات التجارية", title: "لنبنِ حملتك مع الرياضيين.",
       p: "من سفراء العلامات إلى حضور الإطلاقات وخدمات الأندية ومشاريع المسؤولية الاجتماعية. اترك طلبك وسيعود فريقنا بعرض.",
-      list: ["سفراء العلامات وحملات التواصل", "حضور الإطلاقات والمحاضرات والفعاليات", "أسعار للحسابات المؤسسية المعتمدة", "ابدأ المشاريع الكبيرة بعربون والباقي بالتحويل"],
+      list: ["سفراء العلامات وحملات التواصل", "حضور الإطلاقات والمحاضرات والفعاليات", "أسعار للحسابات المؤسسية المعتمدة", "عروض مخصّصة حسب طلبك"],
       cta: "اطلب شراكة", ctaCorp: "خدمات الشركات", club: "خدمات الأندية", projects: "مشاريع خاصة",
     },
     faqH: "الأسئلة الشائعة", faqP: "هل لديك سؤال آخر؟", contact: "راسلنا",
@@ -177,7 +177,7 @@ const H = {
       ["متى يتم تسليم طلبي؟", "تظهر مدة التسليم المتوقعة على بطاقة كل خدمة وصفحتها. عادةً تجهز الفيديوهات الشخصية ومنشورات التواصل خلال 5–10 أيام. يمكنك تتبّع طلبك في أي وقت برقم الطلب."],
       ["هل يُعدّ الرياضي المحتوى بنفسه فعلًا؟", "نعم. يراجع فريقنا طلبك ويرسله مباشرة إلى الرياضي، الذي يوافق عليه ويُعدّ المحتوى بنفسه. كل حسابات الرياضيين والأندية على الموقع موثّقة."],
       ["ماذا يعني «موقّع رقميًا»؟", "صورة يوقّعها الرياضي رقميًا باسمك. تُسلَّم كملف، ولا يوجد شحن."],
-      ["كيف أدفع؟", "بالبطاقة عبر PayTR أو Stripe بأمان وبعملتك المحلية. تبدأ الفعاليات والمشاريع الكبيرة بعربون، ويُدفع الباقي لاحقًا."],
+      ["كيف أدفع؟", "بالبطاقة عبر PayTR أو Stripe بأمان وبعملتك المحلية. في الفعاليات والمشاريع الخاصة نستلم طلبك أولًا ونتفق معك على السعر والموعد."],
       ["هل يمكنني طلب شيء خاص من رياضي؟", "نعم. في الخدمات المكتوب عليها «اطلب عرضًا» تصف ما تريد، ويتحدث فريقنا مع الرياضي ويقترح عليك سعرًا وموعدًا."],
       ["هل يمكن لعلامتي أو ناديي التعاون مع الرياضيين؟", "نعم. بحساب مؤسسي يمكنك رؤية خدمات الشركات وأسعارها وإرسال طلبات الشراكة."],
     ],
@@ -195,7 +195,7 @@ function fanType(category: string, slug: string): FanType | null {
   return null;
 }
 // artwork for admin banners that have no photo yet
-const bannerArt = (href: string) => href.startsWith("/b2b") ? "/img/banners/partnership.jpg" : /PRODUCTS|signed/.test(href) ? "/img/banners/signed-collection.jpg" : "/img/banners/promo.jpg";
+const bannerArt = (href: string) => href.startsWith("/corporate") ? "/img/banners/partnership.jpg" : /PRODUCTS|signed/.test(href) ? "/img/banners/signed-collection.jpg" : "/img/banners/promo.jpg";
 
 const TRUST_ICONS = [
   <path key="a" d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6l-8-3Z M9 12l2 2 4-4" />,
@@ -231,7 +231,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
   const corp = isApprovedCorporate(user);
   const [lead, ...rest] = banners;
   // the corporate banner already has its own band below
-  const campaigns = rest.filter((b) => !b.href.startsWith("/b2b"));
+  const campaigns = rest.filter((b) => !b.href.startsWith("/corporate"));
 
   // Buyable services this visitor can see in this market, best sellers first.
   const products: Product[] = variants
@@ -247,7 +247,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
         image: x.image ?? coverFor(x.category, L(x.name, locale)) ?? (JSON.parse(x.vendor.images) as string[])[0] ?? "#4310bd|#0f1117",
         sports: x.vendor.sports.map((s) => s.sport.slug),
         price: special || price == null ? null : formatMoney(price, currency, locale),
-        tag: special ? t.special : x.pricingModel === "DEPOSIT" ? `${t.deposit}${x.depositPct ? ` %${x.depositPct}` : ""}` : null,
+        tag: special ? t.special : null,
       };
     });
   // fan storefront: personal services for individuals, grouped by the hero's four types
@@ -261,10 +261,13 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
       sport: x.vendor.sports[0] ? L(x.vendor.sports[0].sport.name, locale) : "",
     }];
   });
-  const storeSports = sports.filter((s) => store.some((x) => x.sports.includes(s.slug))).map((s) => ({ slug: s.slug, name: L(s.name, locale) }));
+  // every sport the site covers, so fans can browse by any branch (an empty one shows the "no services yet" state)
+  const storeSports = sports.map((s) => ({ slug: s.slug, name: L(s.name, locale) }));
+  // the featured-athletes band only links the sports that already have services
+  const liveSports = storeSports.filter((s) => store.some((x) => x.sports.includes(s.slug)));
   const tryL = TRY[locale as "tr" | "en" | "ar"];
   const storeLabels: StoreLabels = {
-    ...h.store, onRequest: t.onRequest,
+    ...h.store, onRequest: t.onRequest, prev: h.prev, next: h.next,
     types: Object.fromEntries(DEMO_KEYS.map((k) => [k, { label: tryL.types[k].label, desc: h.store.desc[k] }])) as StoreLabels["types"],
   };
   // "try an order" demo: top individual athletes with the services they offer per deliverable type
@@ -291,9 +294,6 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
   const clubCount = products.filter((x) => x.category === "CLUB").length;
   const projCount = products.filter((x) => x.category === "PROJECTS").length;
   // swap this file for the final hero photograph (~2000px wide, subject on the right)
-  const heroImg = "/img/hero/hero-1400.jpg";
-  const heroSrcSet = "/img/hero/hero-900.jpg 900w, /img/hero/hero-1400.jpg 1400w, /img/hero/hero-1900.jpg 1900w";
-  const heroMobSrcSet = "/img/hero/hero-m-700.jpg 700w, /img/hero/hero-m-1000.jpg 1000w";
 
   const title = lead ? L(lead.title, locale) : h.store.title;
   const lastSpace = title.lastIndexOf(" ");
@@ -311,17 +311,10 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
         </filter>
       </svg>
       {/* 1 · Hero (banner #1 from the admin panel) */}
-      <section className="hero-v4 relative overflow-hidden text-white" aria-labelledby="hero-h">
-        <svg className="absolute inset-0 w-full h-full opacity-[0.07] pointer-events-none" viewBox="0 0 1440 520" preserveAspectRatio="xMidYMid slice" aria-hidden="true" fill="none" stroke="#fff" strokeWidth="2">
-          <rect x="40" y="40" width="1360" height="440" /><path d="M720 40v440" /><circle cx="720" cy="260" r="92" /><rect x="40" y="150" width="170" height="220" /><rect x="1230" y="150" width="170" height="220" />
-        </svg>
+      <section className="hero-v4 relative overflow-hidden text-white" aria-labelledby="hero-h" data-intro={demoAthletes.length ? "play" : undefined}>
         <div className="hero-art" aria-hidden="true">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <picture>
-            <source media="(max-width: 767px)" srcSet={heroMobSrcSet} sizes="100vw" />
-            <img src={heroImg} srcSet={heroSrcSet} sizes="100vw" alt="" fetchPriority="high" decoding="async" />
-          </picture>
-          <video className="hero-video" src="/img/hero/hero-bg.mp4" autoPlay muted loop playsInline preload="auto" />
+          {/* living world map: lights up fans and athletes and draws the order between them, following the demo */}
+          <HeroField />
           {/* intro: a darkness layer that fades away in three slow steps + a soft violet bloom (opacity-only, composited) */}
           <span className="hero-dark" />
           <span className="hero-bloom" />
@@ -341,6 +334,8 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
             </div>
           </div>
         </div>}
+        {/* logo intro: plays over the demo first, then fades into it */}
+        {demoAthletes.length ? <HeroIntro src="/video/athlency-logo-intro.mp4" skip={{ tr: "Geç", en: "Skip", ar: "تخطٍّ" }[locale] ?? "Skip"} /> : null}
       </section>
 
       {/* 2-3 · The hero's four service types as filters + the fan storefront */}
@@ -354,11 +349,11 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
               <h2 id="feat-h" className="h-display text-white">{h.featH}</h2>
               <p className="mt-4 text-white/80 md:text-lg max-w-[48ch]">{h.featP}</p>
             </div>
-            <Link href={p("/athletes?kind=ATHLETE")} className="zone-btn justify-self-start">{h.seeAthletes}<Arrow /></Link>
+            <Link href={p("/athletes")} className="zone-btn justify-self-start">{h.seeAthletes}<Arrow /></Link>
           </div>
           <ul className="flex flex-wrap gap-2 mb-10" aria-label={h.bySport}>
-            {storeSports.map((s) => (
-              <li key={s.slug}><Link href={p(`/athletes?kind=ATHLETE&sport=${s.slug}`)} className="sport-pill">{s.name}</Link></li>
+            {liveSports.map((s) => (
+              <li key={s.slug}><Link href={p(`/athletes?sport=${s.slug}`)} className="sport-pill">{s.name}</Link></li>
             ))}
           </ul>
           <div className="grid gap-10 lg:gap-14 grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] items-start">
@@ -434,14 +429,14 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
               ))}
             </ul>
             <div className="mt-8 flex flex-wrap items-center gap-3">
-              <Link href={corp ? p("/b2b") : p("/register/corporate")} className="ink-btn">{corp ? h.corp.ctaCorp : h.corp.cta}<Arrow /></Link>
-              {clubCount > 0 && <Link href={p("/athletes?category=CLUB")} className="corp-link">{h.corp.club} <span className="text-[#5e5872] font-normal">({clubCount})</span></Link>}
-              {projCount > 0 && <Link href={p("/athletes?category=PROJECTS")} className="corp-link">{h.corp.projects} <span className="text-[#5e5872] font-normal">({projCount})</span></Link>}
+              <Link href={corp ? p("/corporate") : p("/register/corporate")} className="ink-btn">{corp ? h.corp.ctaCorp : h.corp.cta}<Arrow /></Link>
+              {clubCount > 0 && <Link href={p("/services?category=CLUB")} className="corp-link">{h.corp.club} <span className="text-[#5e5872] font-normal">({clubCount})</span></Link>}
+              {projCount > 0 && <Link href={p("/services?category=PROJECTS")} className="corp-link">{h.corp.projects} <span className="text-[#5e5872] font-normal">({projCount})</span></Link>}
             </div>
           </div>
           <div className="corp-photo">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/img/pages/b2b.jpg" alt="" width={720} height={540} loading="lazy" decoding="async" />
+            <img src="/img/pages/corporate.jpg" alt="" width={720} height={540} loading="lazy" decoding="async" />
           </div>
         </div>
       </section>
@@ -476,7 +471,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
             <p className="text-white/75 md:text-lg">{h.end.p}</p>
             <div className="flex flex-wrap gap-3">
               <Link href={p("/athletes")} className="hero-btn hero-btn--primary">{h.end.cta}<Arrow /></Link>
-              <Link href={corp ? p("/b2b") : p("/register/corporate")} className="hero-btn hero-btn--ghost">{h.end.corp}</Link>
+              <Link href={corp ? p("/corporate") : p("/register/corporate")} className="hero-btn hero-btn--ghost">{h.end.corp}</Link>
             </div>
           </div>
         </div>

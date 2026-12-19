@@ -4,7 +4,7 @@
   so the page speaks one taxonomy. Sport chips narrow it further. Corporate/club services live in their own band.
 */
 import Link from "next/link";
-import { useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { CollectorCover } from "./CollectorCover";
 import { EmptyState } from "@/components/EmptyState";
 import { DEMO_TYPES, ICON, type DemoType } from "./TryOrderHero";
@@ -16,7 +16,7 @@ export type StoreProduct = {
 };
 export type StoreLabels = {
   title: string; all: string; seeAll: string; buy: string; ask: string; onRequest: string; empty: string;
-  days: string; count: string; filterBy: string;
+  days: string; count: string; filterBy: string; prev: string; next: string;
   types: Record<DemoType, { label: string; desc: string }>;
 };
 // catalogue filter that matches each type (video and social are both "digital content" there)
@@ -41,12 +41,20 @@ function pick(list: StoreProduct[], mixTypes: boolean, n = 8) {
 }
 
 function ProductCard({ p, l }: { p: StoreProduct; l: StoreLabels }) {
+  return <ServiceCard p={p} l={l} stamp={l.types[p.type].label} signed={p.type === "signed"} />;
+}
+
+export type CardData = Pick<StoreProduct, "href" | "buyHref" | "name" | "vendor" | "vendorImage" | "vendorKind" | "sport" | "sports" | "model" | "price" | "tag" | "days">;
+export type CardLabels = Pick<StoreLabels, "buy" | "ask" | "onRequest" | "days">;
+
+/** One service as a card (homepage storefront and marketplace share it). */
+export function ServiceCard({ p, l, stamp, signed = false }: { p: CardData; l: CardLabels; stamp?: string; signed?: boolean }) {
   const special = p.model === "SPECIAL";
   return (
     <article className="sf-card group">
       {/* the athlete is the product: their name, set big over their own sport, is the cover */}
       <CollectorCover name={p.vendor} image={p.vendorImage} sport={p.sports[0] ?? ""} sportLabel={p.sport} kind={p.vendorKind}
-        stamp={l.types[p.type].label} signed={p.type === "signed"} className="aspect-[4/3]" />
+        stamp={stamp} signed={signed} className="aspect-[4/3]" />
       <div className="flex flex-col p-3 flex-1">
         <h3 className="font-semibold leading-snug line-clamp-2 text-pretty">
           {/* the whole card opens the service; the buy button sits above this link */}
@@ -68,6 +76,53 @@ function ProductCard({ p, l }: { p: StoreProduct; l: StoreLabels }) {
   );
 }
 
+/**
+  Sport chips in one sideways-scrolling row. Phones swipe it; on every screen arrow buttons appear at the
+  ends that still have hidden chips, with a soft fade so it's clear the row continues.
+*/
+export function ChipRail({ label, prev, next, children }: { label: string; prev: string; next: string; children: React.ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [edge, setEdge] = useState({ start: false, end: false });
+  const update = useCallback(() => {
+    const el = ref.current;
+    if (!el) return;
+    const x = Math.abs(el.scrollLeft); // negative in right-to-left (Arabic)
+    setEdge({ start: x > 2, end: x + el.clientWidth < el.scrollWidth - 2 });
+  }, []);
+  useEffect(() => {
+    update();
+    const el = ref.current;
+    if (!el) return;
+    const ro = new ResizeObserver(update);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [update]);
+  const move = (dir: 1 | -1) => {
+    const el = ref.current;
+    if (!el) return;
+    const rtl = getComputedStyle(el).direction === "rtl" ? -1 : 1;
+    el.scrollBy({ left: dir * rtl * el.clientWidth * 0.75, behavior: "smooth" });
+  };
+  const arrow = (dir: 1 | -1, show: boolean) => (
+    <button type="button" onClick={() => move(dir)} aria-label={dir === 1 ? next : prev} tabIndex={show ? 0 : -1} aria-hidden={!show}
+      className={`chip-arrow ${dir === 1 ? "end-0" : "start-0"} ${show ? "" : "opacity-0 pointer-events-none"}`}>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="rtl:-scale-x-100">
+        <path d={dir === 1 ? "m9 6 6 6-6 6" : "m15 6-6 6 6 6"} />
+      </svg>
+    </button>
+  );
+  return (
+    <div className="relative -mx-4 w-[calc(100%+2rem)] sm:mx-0 sm:w-full">
+      <div ref={ref} onScroll={update} role="group" aria-label={label}
+        className={`chip-rail flex gap-2 overflow-x-auto scrollbar-none overscroll-x-contain px-4 sm:px-0 ${edge.start ? "chip-rail--start" : ""} ${edge.end ? "chip-rail--end" : ""}`}>
+        {children}
+      </div>
+      {arrow(-1, edge.start)}
+      {arrow(1, edge.end)}
+    </div>
+  );
+}
+
 export function Storefront({ products, sports, labels: l, base }: {
   products: StoreProduct[]; sports: { slug: string; name: string }[]; labels: StoreLabels; base: string;
 }) {
@@ -78,7 +133,7 @@ export function Storefront({ products, sports, labels: l, base }: {
   const qs = new URLSearchParams();
   if (type) qs.set("category", TYPE_CATEGORY[type]);
   if (sport) qs.set("sport", sport);
-  const seeAllHref = `${base}/athletes${qs.size ? `?${qs}` : ""}`;
+  const seeAllHref = `${base}/services${qs.size ? `?${qs}` : ""}`;
   const chip = (active: boolean) =>
     `shrink-0 min-h-10 px-4 rounded-[6px] text-sm font-semibold border transition-colors duration-150 active:scale-[0.97] ${active ? "bg-[var(--text)] border-[var(--text)] text-white" : "border-[var(--line)] bg-[var(--surface)] pointer-fine:hover:border-[var(--brand)]"}`;
 
@@ -118,13 +173,13 @@ export function Storefront({ products, sports, labels: l, base }: {
           <Link href={seeAllHref} className="ms-auto inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--brand)] min-h-10">
             {l.seeAll}<span className="rtl:-scale-x-100" aria-hidden="true">→</span>
           </Link>
-          <div className="flex gap-2 overflow-x-auto scrollbar-none overscroll-x-contain -mx-4 px-4 w-[calc(100%+2rem)] sm:mx-0 sm:px-0 sm:w-full" role="group" aria-label={l.title}>
+          <ChipRail label={l.title} prev={l.prev} next={l.next}>
             <button type="button" aria-pressed={!type && !sport} onClick={() => { setType(null); setSport(null); }} className={chip(!type && !sport)}>{l.all}</button>
             {type && <button type="button" aria-pressed onClick={() => setType(null)} className={`${chip(true)} inline-flex items-center gap-1.5`}>{l.types[type].label}<span aria-hidden="true">×</span></button>}
             {sports.map((s) => (
-              <button key={s.slug} type="button" aria-pressed={sport === s.slug} onClick={() => setSport(sport === s.slug ? null : s.slug)} className={chip(sport === s.slug)}>{s.name}</button>
+              <button key={s.slug} type="button" aria-pressed={sport === s.slug} onClick={(e) => { setSport(sport === s.slug ? null : s.slug); e.currentTarget.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "nearest" }); }} className={chip(sport === s.slug)}>{s.name}</button>
             ))}
-          </div>
+          </ChipRail>
         </div>
         {shown.length ? (
           <ul id="market-grid" key={`${type}-${sport}`} className="page-enter grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3 md:gap-4" aria-live="polite">

@@ -17,11 +17,10 @@ export default async function Services({ searchParams }: { searchParams: Promise
         <Sel label="Athlete / club" name="vendorId" value={v?.vendorId ?? vendor} options={vendors.map((x) => [x.id, x.name])} />
         <Sel label="Category" name="category" value={v?.category} options={CATEGORIES.map((c) => [c, c])} />
         <F label="Slug (URL, optional)" name="slug" defaultValue={v?.slug} />
-        <Sel label="Pricing model" name="pricingModel" value={v?.pricingModel} options={[["FIXED", "Fixed price"], ["DEPOSIT", "Deposit (partial)"], ["SPECIAL", "Special order (quote)"]]} />
+        <Sel label="Pricing model" name="pricingModel" value={v?.pricingModel} options={[["FIXED", "Fixed price"], ["SPECIAL", "Special order (quote)"]]} />
         <F label="Price TRY" name="priceTRY" type="number" defaultValue={v?.priceTRY} /><F label="Price USD" name="priceUSD" type="number" defaultValue={v?.priceUSD} />
-        <F label="Deposit % (5,10,15,20,30 or custom)" name="depositPct" type="number" defaultValue={v?.depositPct} />
         <Sel label="Active market" name="market" value={v?.market} options={[["BOTH", "Both"], ["TR", "Turkey only"], ["GLOBAL", "Global only"]]} />
-        <Sel label="Audience" name="audience" value={v?.audience} options={[["B2C", "B2C"], ["BOTH", "B2C + B2B"], ["B2B", "B2B only"]]} />
+        <Sel label="Audience" name="audience" value={v?.audience} options={[["B2C", "Individual"], ["BOTH", "Individual + Corporate"], ["B2B", "Corporate only"]]} />
         <F label="Turnaround (days)" name="turnaroundDays" type="number" defaultValue={v?.turnaroundDays} />
       </div>
       <Tri name="name" label="Name" defaults={v?.name} /><Tri name="desc" label="Description" defaults={v?.description} textarea />

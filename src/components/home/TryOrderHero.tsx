@@ -1,5 +1,7 @@
 "use client";
 import Link from "next/link";
+import { INTRO_DONE } from "./HeroIntro";
+import { DEMO_EVENT, type DemoSignal } from "./HeroField";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 /*
@@ -64,6 +66,11 @@ export function TryOrderHero({ athletes, labels: l, locale }: { athletes: DemoAt
   const clear = () => { timers.current.forEach(clearTimeout); timers.current = []; };
   const clearAuto = () => { autoTimers.current.forEach(clearTimeout); autoTimers.current = []; };
   useEffect(() => () => { clear(); clearAuto(); }, []);
+  // tell the hero background what the demo is doing, so it can react
+  const typed = vals[type].length;
+  useEffect(() => {
+    window.dispatchEvent(new CustomEvent<DemoSignal>(DEMO_EVENT, { detail: { type, athlete: athlete?.id, name: athlete?.name, occ, typed, phase, step } }));
+  }, [type, athlete?.id, athlete?.name, occ, typed, phase, step]);
   // any change while a demo is showing goes back to the editable preview
   const back = () => { clear(); setPhase("pick"); setStep(0); };
 
@@ -96,10 +103,11 @@ export function TryOrderHero({ athletes, labels: l, locale }: { athletes: DemoAt
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { setAuto(false); return; }
     const el = phone.current; if (!el) return;
     let onScreen = false;
-    const update = () => setVisible(onScreen && !document.hidden);
+    // …and not while the logo intro is still playing over the hero
+    const update = () => setVisible(onScreen && !document.hidden && !el.closest("[data-intro=\"play\"]"));
     const io = new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; update(); }, { threshold: 0.5 });
-    io.observe(el); document.addEventListener("visibilitychange", update);
-    return () => { io.disconnect(); document.removeEventListener("visibilitychange", update); };
+    io.observe(el); document.addEventListener("visibilitychange", update); window.addEventListener(INTRO_DONE, update);
+    return () => { io.disconnect(); document.removeEventListener("visibilitychange", update); window.removeEventListener(INTRO_DONE, update); };
   }, []);
 
   useEffect(() => {
