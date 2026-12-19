@@ -18,11 +18,17 @@
   - The "How It Works" page no longer mentions deposits.
   - No "B2B" wording on the site: the corporate banner says "Kurumsala özel" and links to /corporate.
   A freshly seeded database already has all of this (prisma/seed.ts was updated the same way).
+
+  2026-12-20:
+  - Demo logins: every demo account is created if missing (admin, customer, corporate, pending corporate) plus an athlete
+    account linked to Eda Erdem and a club account linked to Anatolia FC (see DEMO_LOGINS in prisma/seed-data.ts).
+    Existing accounts are never changed, and a profile that already has an owner is left alone.
 */
 import { PrismaClient } from "@prisma/client";
+import bcrypt from "bcryptjs";
 import { titleCaseJSON } from "../src/lib/titlecase";
 import { athletePlaceholder } from "../src/lib/covers";
-import { SPORTS, vendors, vendorData, variantData, type VSpec } from "./seed-data";
+import { SPORTS, vendors, vendorData, variantData, DEMO_LOGINS, type VSpec } from "./seed-data";
 import { CVS } from "./seed-cv";
 import { parseYmd, todayTR, ymd } from "../src/lib/calendar";
 const db = new PrismaClient();
@@ -95,6 +101,27 @@ async function demoAvailability() {
   return n;
 }
 
+// demo accounts: created only when the e-mail is not in the database yet; athlete/club ones are linked to their profile
+async function demoLogins() {
+  let n = 0;
+  for (const a of DEMO_LOGINS) {
+    if (await db.user.findUnique({ where: { email: a.email }, select: { id: true } })) continue;
+    const vendor = a.vendor ? await db.vendor.findUnique({ where: { slug: a.vendor }, select: { id: true, name: true, kind: true, ownerUserId: true, sports: { select: { sport: { select: { name: true } } } } } }) : null;
+    if (a.vendor && (!vendor || vendor.ownerUserId)) continue; // profile missing or already owned by someone
+    const user = await db.user.create({ data: {
+      email: a.email, passwordHash: bcrypt.hashSync(a.password, 10), fullName: a.fullName, role: a.role,
+      ...(a.corporate ? { corpStatus: a.corpStatus, corporate: { create: a.corporate } } : {}),
+    } });
+    if (vendor) {
+      const sports = vendor.sports.map((s) => { try { return JSON.parse(s.sport.name).tr as string; } catch { return s.sport.name; } }).join(", ");
+      await db.vendorApplication.create({ data: { userId: user.id, kind: vendor.kind, displayName: vendor.name, sports, status: "APPROVED" } });
+      await db.vendor.update({ where: { id: vendor.id }, data: { ownerUserId: user.id } });
+    }
+    n++;
+  }
+  return n;
+}
+
 async function main() {
   // add missing sports only; existing ones are left as they are
   const have = new Set((await db.sport.findMany({ select: { slug: true } })).map((s) => s.slug));
@@ -135,7 +162,7 @@ async function main() {
     data: { href: "/corporate", cta: JSON.stringify({ tr: "Kurumsala özel", en: "Corporate exclusive", ar: "حصري للشركات" }) },
   });
   const done = [
-    [added, "sports added"], [vs.created, "athletes/clubs added"], [vs.photos, "athlete photos set"], [vs.hidden, "replaced demo athletes hidden"], [vs.refreshed, "athlete profile refreshed"], [vs.cvs, "About CVs added"], [await demoAvailability(), "demo calendars filled"],
+    [added, "sports added"], [vs.created, "athletes/clubs added"], [vs.photos, "athlete photos set"], [vs.hidden, "replaced demo athletes hidden"], [vs.refreshed, "athlete profile refreshed"], [vs.cvs, "About CVs added"], [await demoAvailability(), "demo calendars filled"], [await demoLogins(), "demo logins added"],
     [special.count, "services made special requests"], [fixed.count, "deposits → fixed price"],
     [renamed.count, "athlete renamed"], [titled, "service names title-cased"], [howFixed, "How It Works text fixed"], [corpBanner.count, "corporate banner relabelled"],
   ].filter(([n]) => n).map(([n, what]) => `${n} ${what}`);

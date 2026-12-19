@@ -138,3 +138,21 @@ export const variantData = (vendorId: string, [key, mult = 1, o = {}]: VSpec) =>
     salesCount: Math.floor(Math.random() * 40),
   };
 };
+
+// demo logins (password in plain text on purpose: local test accounts only). seed.ts and sync-data.ts both create them.
+export type DemoLogin = {
+  email: string; password: string; fullName: string; role: "ADMIN" | "CUSTOMER" | "CORPORATE" | "ATHLETE" | "CLUB";
+  corpStatus?: "APPROVED" | "PENDING";
+  corporate?: { companyName: string; taxNumber: string; billingAddress: string; contactPhone?: string };
+  vendor?: string; // slug of the athlete/club profile this account manages
+};
+export const DEMO_LOGINS: DemoLogin[] = [
+  { email: "admin@athlency.test", password: "Admin123!", fullName: "Athlency Admin", role: "ADMIN" },
+  { email: "customer@athlency.test", password: "Customer123!", fullName: "Ayşe Demo", role: "CUSTOMER" },
+  { email: "corp@athlency.test", password: "Corp12345!", fullName: "Can Kurumsal", role: "CORPORATE", corpStatus: "APPROVED",
+    corporate: { companyName: "Demo Holding A.Ş.", taxNumber: "1234567890", billingAddress: "Levent, İstanbul, Türkiye", contactPhone: "+90 212 000 00 00" } },
+  { email: "pending@athlency.test", password: "Corp12345!", fullName: "Pınar Bekleyen", role: "CORPORATE", corpStatus: "PENDING",
+    corporate: { companyName: "Yeni Ajans Ltd.", taxNumber: "9876543210", billingAddress: "Kadıköy, İstanbul, Türkiye" } },
+  { email: "athlete@athlency.test", password: "Sporcu123!", fullName: "Eda Erdem", role: "ATHLETE", vendor: "eda-erdem" },
+  { email: "club@athlency.test", password: "Kulup123!", fullName: "Anatolia FC Yetkilisi", role: "CLUB", vendor: "anatolia-fc" },
+];

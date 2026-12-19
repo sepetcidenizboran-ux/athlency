@@ -1,10 +1,10 @@
 import { PrismaClient } from "@prisma/client";
 import bcrypt from "bcryptjs";
-import { J, SPORTS, vendors, vendorData, variantData, type VSpec } from "./seed-data";
+import { J, SPORTS, vendors, vendorData, variantData, DEMO_LOGINS, type VSpec } from "./seed-data";
 const db = new PrismaClient();
 
 async function main() {
-  for (const t of ["OrderEvent", "Payment", "Order", "SpecialRequest", "ServiceVariant", "VendorSport", "Vendor", "Sport", "PromoCode", "Banner", "CmsPage", "Subscriber", "PasswordReset", "CorporateProfile", "User"])
+  for (const t of ["OrderEvent", "Payment", "Order", "SpecialRequest", "ServiceVariant", "VendorSport", "Vendor", "Sport", "PromoCode", "Banner", "CmsPage", "Subscriber", "PasswordReset", "CorporateProfile", "VendorApplication", "Favorite", "User"])
     await (db as any)[t[0].toLowerCase() + t.slice(1)].deleteMany();
 
   const sportId: Record<string, string> = {};
@@ -16,12 +16,16 @@ async function main() {
   }
 
   const pw = (p: string) => bcrypt.hashSync(p, 10);
-  await db.user.create({ data: { email: "admin@athlency.test", passwordHash: pw("Admin123!"), fullName: "Athlency Admin", role: "ADMIN" } });
-  await db.user.create({ data: { email: "customer@athlency.test", passwordHash: pw("Customer123!"), fullName: "Ayşe Demo", role: "CUSTOMER" } });
-  await db.user.create({ data: { email: "corp@athlency.test", passwordHash: pw("Corp12345!"), fullName: "Can Kurumsal", role: "CORPORATE", corpStatus: "APPROVED",
-    corporate: { create: { companyName: "Demo Holding A.Ş.", taxNumber: "1234567890", billingAddress: "Levent, İstanbul, Türkiye", contactPhone: "+90 212 000 00 00" } } } });
-  await db.user.create({ data: { email: "pending@athlency.test", passwordHash: pw("Corp12345!"), fullName: "Pınar Bekleyen", role: "CORPORATE", corpStatus: "PENDING",
-    corporate: { create: { companyName: "Yeni Ajans Ltd.", taxNumber: "9876543210", billingAddress: "Kadıköy, İstanbul, Türkiye" } } } });
+  // demo logins (prisma/seed-data.ts); athlete/club accounts manage their profile and count as approved applications
+  for (const d of DEMO_LOGINS) {
+    const user = await db.user.create({ data: { email: d.email, passwordHash: pw(d.password), fullName: d.fullName, role: d.role,
+      ...(d.corporate ? { corpStatus: d.corpStatus, corporate: { create: d.corporate } } : {}) } });
+    const spec = d.vendor ? vendors.find((v) => v.slug === d.vendor) : undefined;
+    if (!spec) continue;
+    const sports = spec.sports.map((slug: string) => SPORTS.find(([s]) => s === slug)?.[2] ?? slug).join(", ");
+    await db.vendorApplication.create({ data: { userId: user.id, kind: spec.kind, displayName: spec.name, sports, status: "APPROVED" } });
+    await db.vendor.update({ where: { slug: spec.slug }, data: { ownerUserId: user.id } });
+  }
 
   await db.promoCode.createMany({ data: [{ code: "WELCOME10", percent: 10 }, { code: "SAVE250", amountTRY: 250, amountUSD: 10 }] });
 
